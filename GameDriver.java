@@ -14,6 +14,7 @@ public class GameDriver {
 	public WordDataTable m_WordDataTable;
 	public Display m_Display;
 	public UserDataTable m_UserDataTable;
+	public Controller m_Controller;
 
 	public GameDriver(){
 

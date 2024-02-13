@@ -8,6 +8,7 @@
 public class Controller {
 
 	public GameDriver m_GameDriver;
+	public Display m_Display;
 
 	public Controller(){
 
