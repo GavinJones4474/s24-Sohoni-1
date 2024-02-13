@@ -7,7 +7,7 @@
  */
 public class Display {
 
-	private char[] inputLetters;
+	private char[][] inputLetters;
 	public Controller m_Controller;
 
 	public Display(){
