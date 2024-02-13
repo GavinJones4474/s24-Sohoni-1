@@ -59,7 +59,8 @@ public class GameDriver {
 	}
 
 	public void giveHintLetter(){
-
+		char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+		m_Controller.addHint(c);
 	}
 
 	/**

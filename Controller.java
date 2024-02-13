@@ -40,6 +40,10 @@ public class Controller {
 
 	}
 
+	public void addHint(char c){
+
+	}
+
 	/**
 	 * 
 	 * @param word
