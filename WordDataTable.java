@@ -16,10 +16,6 @@ public class WordDataTable {
 
 	}
 
-	public void finalize() throws Throwable {
-
-	}
-
 	/**
 	 * 
 	 * @param fileName

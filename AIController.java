@@ -13,10 +13,6 @@ public class AIController extends Controller {
 
 	}
 
-	public void finalize() throws Throwable {
-		super.finalize();
-	}
-
 	public ArrayList<String> getPossibleWords(){
 		return null;
 	}

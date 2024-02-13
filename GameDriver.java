@@ -19,10 +19,6 @@ public class GameDriver {
 
 	}
 
-	public void finalize() throws Throwable {
-
-	}
-
 	/**
 	 * 
 	 * @param word

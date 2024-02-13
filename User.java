@@ -18,10 +18,6 @@ public class User {
 
 	}
 
-	public void finalize() throws Throwable {
-
-	}
-
 	/**
 	 * 
 	 * @param newPassword

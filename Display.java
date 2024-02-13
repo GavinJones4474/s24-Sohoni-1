@@ -14,10 +14,6 @@ public class Display {
 
 	}
 
-	public void finalize() throws Throwable {
-
-	}
-
 	/**
 	 * 
 	 * @param letter

@@ -13,10 +13,6 @@ public class Controller {
 
 	}
 
-	public void finalize() throws Throwable {
-
-	}
-
 	/**
 	 * 
 	 * @param type

@@ -15,10 +15,6 @@ public class UserDataTable {
 
 	}
 
-	public void finalize() throws Throwable {
-
-	}
-
 	/**
 	 * 
 	 * @param type
