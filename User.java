@@ -1,4 +1,4 @@
-
+import java.util.HashMap;
 
 /**
  * @author stamborskis
@@ -8,7 +8,7 @@
 public class User {
 
 	char[] guessedLetters;
-	HashMap<String,Int> guessedWords;
+	HashMap<String, Integer> guessedWords;
 	private String password;
 	String statistics;
 	String username;

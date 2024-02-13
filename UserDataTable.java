@@ -1,4 +1,5 @@
-
+import java.io.PrintWriter;
+import java.util.HashSet;
 
 /**
  * @author stamborskis
@@ -8,8 +9,7 @@
 public class UserDataTable {
 
 	private PrintWriter storageFile;
-	private HashMap<User> users;
-	public User m_User;
+	private HashSet<User> users;
 
 	public UserDataTable(){
 

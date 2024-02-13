@@ -1,4 +1,4 @@
-
+import java.util.ArrayList;
 
 /**
  * @author stamborskis
@@ -8,7 +8,7 @@
 public class GameDriver {
 
 	private String correctWord;
-	private ArrayList<char> guessedLetters;
+	private ArrayList<Character> guessedLetters;
 	private ArrayList<String> guessedWords;
 	private Integer numberOfGuesses;
 	public WordDataTable m_WordDataTable;
