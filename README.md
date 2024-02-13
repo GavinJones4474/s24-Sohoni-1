@@ -1,4 +1,3 @@
-
 # Editing this README
 
 When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
@@ -12,7 +11,9 @@ Every project is different, so consider which of these sections apply to yours. 
 ## Description
 Wordle is an online word game where players have six attempts to guess a five-letter word chosen by the game. Each guess provides the user feedback in the form of colored tiles which indicate when letters match or occupy the correct position. Green tiles show correct letters in the right spot, yellow tiles indicate correct letters in the wrong spot and gray tiles reveal letters not present in the word at all. The game refreshes with a new word every day and also keeps players stats for all of their attempts.
 
+<div align="center">
 ![Wordle](https://uploads-ssl.webflow.com/6201253652b78378daf05d57/6202a6d9e5a6d2268c6f7013_ezgif.com-gif-maker.gif)
+</div>
 
 ## Visuals
 Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
