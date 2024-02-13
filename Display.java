@@ -1,17 +1,24 @@
 
+import javafx.stage.Stage;
+import javafx.application.Application;
 
 /**
  * @author stamborskis
  * @version 1.0
  * @created 13-Feb-2024 3:11:41 PM
  */
-public class Display {
+public class Display extends Application{
 
 	private char[] inputLetters;
 	public Controller m_Controller;
 
 	public Display(){
 
+	}
+
+	@Override
+	public void start(Stage stage) throws Exception {
+		
 	}
 
 	/**
