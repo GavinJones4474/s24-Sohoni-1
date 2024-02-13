@@ -32,7 +32,11 @@ public class GameDriver {
 	 * @param word
 	 */
 	private Boolean checkWordIsValid(String word){
-		return false;
+		if (word.length() != 5) {
+			return false;
+		} else {
+			return true;
+		}
 	}
 
 	/**
