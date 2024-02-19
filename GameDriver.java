@@ -29,14 +29,38 @@ public class GameDriver {
 	}
 
 	/**
-	 * 
-	 * @param word
+	 * Checks if the word is valid based on the length and if it exists in the word list.
+	 * @param word User input word.
 	 */
 	private Boolean checkWordIsValid(String word){
-		if (word.length() != 5) {
-			return false;
-		} else {
-			return true;
+		if (word.length() == WordDataTable.wordLength) {
+			if (WordDataTable.words.contains(word)) {
+				numberOfGuesses++;
+				guessedWords.add(word);
+				// Update the word guess count, and if the word does not exist, add it to the map.
+				WordDataTable.wordGuessCounts.put(word,
+						WordDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
+				addGuessedLetters(word);
+				return true;
+			} else {
+				// Indicate to the user that the word is not in the word list
+				return false;
+			}
+		}
+		// Indicate to the user that the word is not of the correct length
+		return false;
+	}
+	
+	/**
+	 * Add each letter of the word to the guessed letters list.
+	 * @param word word entered by the user.
+	 */
+	private void addGuessedLetters(String word) {
+		for (int i = 0; i < word.length(); i++) {
+			guessedLetters.add(word.charAt(i));
+			// Update the letter guess count, and if the word does not exist, add it to the map.
+			WordDataTable.letterGuessCounts.put(word.charAt(i),
+					WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
 	}
 
