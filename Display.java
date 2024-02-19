@@ -29,6 +29,14 @@ public class Display extends Application{
 
 	}
 
+	public void pressHint(){
+		m_Controller.giveHintLetter();
+	}
+
+	public void addHint(char c){
+
+	}
+
 	public void removeLetter(){
 
 	}

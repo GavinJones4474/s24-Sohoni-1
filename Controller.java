@@ -37,11 +37,11 @@ public class Controller {
 	}
 
 	public void giveHintLetter(){
-
+		m_GameDriver.giveHintLetter();
 	}
 
 	public void addHint(char c){
-
+		m_Display.addHint(c);
 	}
 
 	/**
