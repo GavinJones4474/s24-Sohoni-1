@@ -11,15 +11,17 @@ import java.util.HashMap;
  */
 public class WordDataTable {
 	
-	private long[] letterGuessCounts; // Tracks frequency of each letter 'a' to 'z'.
-	private HashMap<String, Integer> wordGuessCounts; // Tracks the number of guesses for each word.
-	private Integer wordLength;
-	private ArrayList<String> words;
+	public static HashMap<Character, Integer> letterGuessCounts; // Tracks frequency of each letter
+	// 'a' to 'z'.
+	public static HashMap<String, Integer> wordGuessCounts; // Tracks the number of guesses for
+	// each word.
+	public static Integer wordLength = 5;
+	public static ArrayList<String> words;
 	
 	public WordDataTable() {
-		this.letterGuessCounts = new long[26]; // Initialize for 26 letters of the alphabet.
-		this.wordGuessCounts = new HashMap<>();
-		this.words = new ArrayList<>();
+		letterGuessCounts = new HashMap<>(); // Initialize for 26 letters of the alphabet.
+		wordGuessCounts = new HashMap<>();
+		words = new ArrayList<>();
 	}
 	
 	/**
@@ -34,20 +36,6 @@ public class WordDataTable {
 				if (!line.isEmpty()) {
 					// Update word list and word length.
 					words.add(line);
-					wordLength = line.length(); // Update wordLength to the current word's length.
-					
-					// Update wordGuessCounts.
-					wordGuessCounts.put(line, wordGuessCounts.getOrDefault(line, 0) + 1);
-					
-					// Update letterGuessCounts.
-					for (char c : line.toCharArray()) {
-						if (Character.isLetter(c)) {
-							int index = Character.toLowerCase(c) - 'a';
-							if (index >= 0 && index < letterGuessCounts.length) {
-								letterGuessCounts[index]++;
-							}
-						}
-					}
 				}
 			}
 		} catch (IOException e) {
@@ -56,7 +44,7 @@ public class WordDataTable {
 	}
 	
 	public boolean contains(String word) {
-		return false;
+		return words.contains(word);
 	}
 
 }
