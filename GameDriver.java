@@ -10,14 +10,23 @@ public class GameDriver {
 	private String correctWord;
 	private ArrayList<Character> guessedLetters;
 	private ArrayList<String> guessedWords;
-	private int numberOfGuesses;
+	public static int MAX_GUESSES = 6;
+	private int usedGuesses;
 	public WordDataTable m_WordDataTable;
 	public Display m_Display;
 	public UserDataTable m_UserDataTable;
 	public Controller m_Controller;
 
 	public GameDriver(){
-		this.numberOfGuesses = 0;
+		this.usedGuesses = 0;
+	}
+
+	/**
+	 *
+	 * @return
+	 */
+	private String getTargetWord(){
+		return "";
 	}
 
 	/**
@@ -35,7 +44,7 @@ public class GameDriver {
 	private Boolean checkWordIsValid(String word){
 		if (word.length() == WordDataTable.wordLength) {
 			if (WordDataTable.words.contains(word)) {
-				numberOfGuesses++;
+				usedGuesses++;
 				guessedWords.add(word);
 				// Update the word guess count, and if the word does not exist, add it to the map.
 				WordDataTable.wordGuessCounts.put(word,
@@ -109,4 +118,7 @@ public class GameDriver {
 		return false;
 	}
 
+	public int getUsedGuesses() {
+		return usedGuesses;
+	}
 }
