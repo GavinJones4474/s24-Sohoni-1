@@ -25,8 +25,8 @@ public class GameDriver {
 	}
 
 	/**
-	 *
-	 * @return
+	 * Getter for targetWord
+	 * @return A string representing the target word
 	 */
 	private String getTargetWord(){
 		return "";
