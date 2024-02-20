@@ -20,7 +20,7 @@ public class GameDriver {
 	public Controller m_Controller;
 
 	public GameDriver(){
-
+		this.usedGuesses = 0;
 	}
 
 	/**
@@ -114,7 +114,12 @@ public class GameDriver {
 	 * @param word
 	 */
 	public String guessWord(String word){
-		return "";
+		if (checkWordIsValid(word)){
+			determineWordColors(word);
+			return word;
+		} else {
+			return "Not A Valid Word";
+		}
 	}
 
 	/**
