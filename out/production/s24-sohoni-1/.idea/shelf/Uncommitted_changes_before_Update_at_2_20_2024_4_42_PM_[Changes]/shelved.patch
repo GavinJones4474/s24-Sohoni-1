@@ -1,0 +1,18 @@
+Index: s24-sohoni-1.iml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<module type=\"JAVA_MODULE\" version=\"4\">\r\n  <component name=\"CheckStyle-IDEA-Module\" serialisationVersion=\"2\">\r\n    <option name=\"activeLocationsIds\" />\r\n  </component>\r\n  <component name=\"NewModuleRootManager\" inherit-compiler-output=\"true\">\r\n    <exclude-output />\r\n    <content url=\"file://$MODULE_DIR$\">\r\n      <sourceFolder url=\"file://$MODULE_DIR$\" isTestSource=\"false\" />\r\n    </content>\r\n    <orderEntry type=\"jdk\" jdkName=\"17\" jdkType=\"JavaSDK\" />\r\n    <orderEntry type=\"sourceFolder\" forTests=\"false\" />\r\n    <orderEntry type=\"library\" exported=\"\" name=\"javafx-sdk-19\" level=\"application\" />\r\n    <orderEntry type=\"library\" exported=\"\" name=\"lib\" level=\"application\" />\r\n    <orderEntry type=\"library\" exported=\"\" name=\"amd64\" level=\"project\" />\r\n  </component>\r\n</module>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/s24-sohoni-1.iml b/s24-sohoni-1.iml
+--- a/s24-sohoni-1.iml	(revision 78c6e83ae3c0297805981033aa74c85475b9407e)
++++ b/s24-sohoni-1.iml	(date 1708468466883)
+@@ -12,6 +12,5 @@
+     <orderEntry type="sourceFolder" forTests="false" />
+     <orderEntry type="library" exported="" name="javafx-sdk-19" level="application" />
+     <orderEntry type="library" exported="" name="lib" level="application" />
+-    <orderEntry type="library" exported="" name="amd64" level="project" />
+   </component>
+ </module>
+\ No newline at end of file
