@@ -38,6 +38,10 @@ public class Display extends Application{
 
 	}
 
+	public void setNextRowColors(String colors) {
+
+	}
+
 	public void removeLetter(){
 
 	}

@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Objects;
 
 /**
  * @author stamborskis
@@ -30,39 +31,44 @@ public class GameDriver {
 	}
 
 	/**
-	 * 
-	 * @param word
+	 * Determines if a word is the same as the target word.
+	 * @param word The word input by the User.
 	 */
 	private Boolean checkWordIsAnswer(String word){
-		return false;
+		return Objects.equals(correctWord, word);
 	}
 
 	/**
-	 * Checks if the word is valid based on the length and if it exists in the word list.
-	 * @param word User input word.
+	 * Updates game whenever the player submits a new word.
+	 * @param word The word input by the User.
 	 */
-	private Boolean checkWordIsValid(String word){
-		if (word.length() == WordDataTable.wordLength) {
-			if (WordDataTable.words.contains(word)) {
+	public Boolean guessWord(String word){
+		if (word.length() == WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
+			if (checkWordIsValid(word)) {
 				usedGuesses++;
 				guessedWords.add(word);
 				// Update the word guess count, and if the word does not exist, add it to the map.
 				WordDataTable.wordGuessCounts.put(word,
 						WordDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
 				addGuessedLetters(word);
+				if (checkWordIsAnswer(word)) {
+					// TODO: Indicate to user that the guess was correct and the game is over
+				} else {
+					m_Display.setNextRowColors(determineWordColors(word));
+				}
 				return true;
 			} else {
-				// Indicate to the user that the word is not in the word list
+				// TODO: Indicate to the user that the word is not in the word list
 				return false;
 			}
 		}
-		// Indicate to the user that the word is not of the correct length
+		// TODO: Indicate to the user that the word is not of the correct length
 		return false;
 	}
 	
 	/**
 	 * Add each letter of the word to the guessed letters list.
-	 * @param word word entered by the user.
+	 * @param word The word input by the User.
 	 */
 	private void addGuessedLetters(String word) {
 		for (int i = 0; i < word.length(); i++) {
@@ -97,11 +103,11 @@ public class GameDriver {
 	}
 
 	/**
-	 * 
-	 * @param word
+	 * Checks if the word is valid based on the length and if it exists in the word list.
+	 * @param word The word input by the User.
 	 */
-	public String guessWord(String word){
-		return "";
+	private Boolean checkWordIsValid(String word){
+		return WordDataTable.words.contains(word);
 	}
 
 	/**

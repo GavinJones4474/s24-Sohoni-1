@@ -49,7 +49,7 @@ public class Controller {
 	 * @param word
 	 */
 	public Boolean guessWord(String word){
-		return false;
+		return m_GameDriver.guessWord(word);
 	}
 
 	/**
