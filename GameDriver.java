@@ -109,7 +109,7 @@ public class GameDriver {
 				flag = false;
 			}
 		}
-		m_Controller.addHint(c);
+		m_Controller.addHint(c, correctWord.indexOf(c));
 	}
 
 	/**

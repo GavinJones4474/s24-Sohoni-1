@@ -55,8 +55,8 @@ public class Display extends Application{
 		m_Controller.giveHintLetter();
 	}
 
-	public void addHint(char c){
-		System.out.println(c);
+	public void addHint(char c, int hintIndex){
+		System.out.println(c + " is at " + hintIndex);
 	}
 
 	public void setNextRowColors(String colors) {

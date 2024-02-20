@@ -40,8 +40,8 @@ public class Controller {
 		m_GameDriver.giveHintLetter();
 	}
 
-	public void addHint(char c){
-		m_Display.addHint(c);
+	public void addHint(char c, int hintIndex){
+		m_Display.addHint(c, hintIndex);
 	}
 
 	/**
