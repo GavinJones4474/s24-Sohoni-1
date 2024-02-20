@@ -28,7 +28,7 @@ public class GameDriver {
 	 * Getter for targetWord
 	 * @return A string representing the target word
 	 */
-	private String getTargetWord(){
+	private String getTargetWord(){ //TODO: Implement method
 		return "";
 	}
 
@@ -82,21 +82,40 @@ public class GameDriver {
 	}
 
 	/**
+	 * Determine the color that the display should show for each letter
+	 * @param word The word input by the User.
+	 * @return a string of the same length as the input word, with a '+' in every green index, a '-' in every yellow
+	 * 			index, and a ' ' in every grey index
+	 */
+	private String determineWordColors(String word){
+		char[] target = correctWord.toCharArray();
+		char[] result = word.toCharArray();
+		char[] wordArray = word.toCharArray();
+		for (int i=0; i<word.length(); ++i){
+			if (target[i]==wordArray[i]) {
+				wordArray[i] = '_';
+				target[i] = '_';
+				result[i] = '+';
+			}
+		}
+		for (int i=0; i<word.length(); ++i){
+			int index = String.copyValueOf(target).indexOf(wordArray[i]);
+			if (wordArray[i]!='_' && index!=-1){
+				result[i] = '-';
+				target[index] = '_';
+			} else result[i] = ' ';
+		}
+		return String.copyValueOf(result);
+	}
+
+	/**
 	 * 
 	 * @param type
 	 * @param username
 	 * @param password
 	 */
-	public Boolean createUser(String type, String username, String password){
+	public Boolean createUser(String type, String username, String password){ //TODO: Implement method
 		return false;
-	}
-
-	/**
-	 * 
-	 * @param word
-	 */
-	private String determineWordColors(String word){
-		return "";
 	}
 
 	public void giveHintLetter(){
@@ -121,11 +140,11 @@ public class GameDriver {
 	}
 
 	/**
-	 * 
-	 * @param username
-	 * @param password
+	 *
+	 * @param username user account name
+	 * @param password user account password
 	 */
-	public Boolean loginUser(String username, String password){
+	public Boolean loginUser(String username, String password){ //TODO: Implement method
 		return false;
 	}
 
