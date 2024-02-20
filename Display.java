@@ -9,8 +9,9 @@ import javafx.application.Application;
  */
 public class Display extends Application{
 
-	private char[] inputLetters;
+	private char[][] inputLetters;
 	public Controller m_Controller;
+	public GameDriver m_GameDriver;
 
 	public Display(){
 
@@ -41,11 +42,15 @@ public class Display extends Application{
 
 	}
 
-	/**
-	 * 
-	 * @param guessLetters
-	 */
-	public Boolean submitGuess(char[] guessLetters){
+	public Boolean submitGuess(){
+		if (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES){
+			char[] guessLetters = inputLetters[m_GameDriver.getUsedGuesses()];
+			StringBuilder word = new StringBuilder();
+			for (char c : guessLetters){
+				word.append(c);
+			}
+			 return m_Controller.guessWord(word.toString());
+		}
 		return false;
 	}
 

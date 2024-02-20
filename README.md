@@ -16,7 +16,7 @@ For support and questions about the project, please email: sohoni@msoe.edu
 
 ## Authors and acknowledgment
 Project Head: Sohum Sohoni
-Developers: Mazen Hamid, Rossi Doyle, Stamborski, Samuel, Jones, Gavin
+Developers: Mazen Hamid, Rossi Doyle, Samuel Stamborski, Gavin Jones
 
 ## License
 Open Source, MIT License
