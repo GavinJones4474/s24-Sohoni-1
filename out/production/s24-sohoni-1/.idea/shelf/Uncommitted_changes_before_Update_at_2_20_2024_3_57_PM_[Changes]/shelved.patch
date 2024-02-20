@@ -1,0 +1,65 @@
+Index: Display.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>\r\nimport javafx.stage.Stage;\r\nimport javafx.application.Application;\r\n\r\n/**\r\n * @author stamborskis\r\n * @version 1.0\r\n * @created 13-Feb-2024 3:11:41 PM\r\n */\r\npublic class Display extends Application{\r\n\r\n\tprivate char[][] inputLetters;\r\n\tpublic Controller m_Controller;\r\n\tpublic GameDriver m_GameDriver;\r\n\r\n\tpublic Display(){\r\n\r\n\t}\r\n\r\n\t@Override\r\n\tpublic void start(Stage stage) throws Exception {\r\n\t\t\r\n\t}\r\n\r\n\t/**\r\n\t * \r\n\t * @param letter\r\n\t */\r\n\tpublic void addLetter(char letter){\r\n\r\n\t}\r\n\r\n\tpublic void pressHint(){\r\n\t\tm_Controller.giveHintLetter();\r\n\t}\r\n\r\n\tpublic void addHint(char c){\r\n\t\tSystem.out.println(c);\r\n\t}\r\n\r\n\tpublic void setNextRowColors(String colors) {\r\n\r\n\t}\r\n\r\n\tpublic void removeLetter(){\r\n\r\n\t}\r\n\r\n\tpublic Boolean submitGuess(){\r\n\t\tif (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES){\r\n\t\t\tchar[] guessLetters = inputLetters[m_GameDriver.getUsedGuesses()];\r\n\t\t\tStringBuilder word = new StringBuilder();\r\n\t\t\tfor (char c : guessLetters){\r\n\t\t\t\tword.append(c);\r\n\t\t\t}\r\n\t\t\t return m_Controller.guessWord(word.toString());\r\n\t\t}\r\n\t\treturn false;\r\n\t}\r\n\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Display.java b/Display.java
+--- a/Display.java	(revision 534c19e45dad50f19b74705beda0f7890dfd0663)
++++ b/Display.java	(date 1708466102498)
+@@ -1,7 +1,12 @@
+ 
++import javafx.fxml.FXMLLoader;
++import javafx.scene.Parent;
++import javafx.scene.Scene;
+ import javafx.stage.Stage;
+ import javafx.application.Application;
+ 
++import java.util.Objects;
++
+ /**
+  * @author stamborskis
+  * @version 1.0
+@@ -17,9 +22,16 @@
+ 
+ 	}
+ 
++	public static void main(String[] args) {
++		launch(args);
++	}
+ 	@Override
+ 	public void start(Stage stage) throws Exception {
+-		
++		Parent root = FXMLLoader.load(
++				Objects.requireNonNull(getClass().getResource("Display.fxml")));
++		stage.setTitle("Wordle");
++		stage.setScene(new Scene(root));
++		stage.show();
+ 	}
+ 
+ 	/**
+Index: s24-sohoni-1.iml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<module type=\"JAVA_MODULE\" version=\"4\">\r\n  <component name=\"CheckStyle-IDEA-Module\" serialisationVersion=\"2\">\r\n    <option name=\"activeLocationsIds\" />\r\n  </component>\r\n  <component name=\"NewModuleRootManager\" inherit-compiler-output=\"true\">\r\n    <exclude-output />\r\n    <content url=\"file://$MODULE_DIR$\">\r\n      <sourceFolder url=\"file://$MODULE_DIR$\" isTestSource=\"false\" />\r\n    </content>\r\n    <orderEntry type=\"jdk\" jdkName=\"17\" jdkType=\"JavaSDK\" />\r\n    <orderEntry type=\"sourceFolder\" forTests=\"false\" />\r\n    <orderEntry type=\"library\" exported=\"\" name=\"javafx-sdk-19\" level=\"application\" />\r\n    <orderEntry type=\"library\" exported=\"\" name=\"lib\" level=\"application\" />\r\n    <orderEntry type=\"library\" name=\"amd64\" level=\"project\" />\r\n  </component>\r\n</module>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/s24-sohoni-1.iml b/s24-sohoni-1.iml
+--- a/s24-sohoni-1.iml	(revision 534c19e45dad50f19b74705beda0f7890dfd0663)
++++ b/s24-sohoni-1.iml	(date 1708466238238)
+@@ -8,10 +8,10 @@
+     <content url="file://$MODULE_DIR$">
+       <sourceFolder url="file://$MODULE_DIR$" isTestSource="false" />
+     </content>
+-    <orderEntry type="jdk" jdkName="17" jdkType="JavaSDK" />
++    <orderEntry type="jdk" jdkName="liberica-20" jdkType="JavaSDK" />
+     <orderEntry type="sourceFolder" forTests="false" />
+     <orderEntry type="library" exported="" name="javafx-sdk-19" level="application" />
+     <orderEntry type="library" exported="" name="lib" level="application" />
+-    <orderEntry type="library" name="amd64" level="project" />
++    <orderEntry type="library" exported="" name="amd64" level="project" />
+   </component>
+ </module>
+\ No newline at end of file
