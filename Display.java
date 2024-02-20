@@ -1,6 +1,11 @@
 
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.application.Application;
+
+import java.io.IOException;
 
 /**
  * @author stamborskis
@@ -12,14 +17,30 @@ public class Display extends Application{
 	private char[][] inputLetters;
 	public Controller m_Controller;
 	public GameDriver m_GameDriver;
-
-	public Display(){
-
+	
+	public Display() {
+		// You could initialize the Controller here or in the start method.
+		m_Controller = new Controller();
 	}
-
+	
 	@Override
-	public void start(Stage stage) throws Exception {
+	public void start(Stage stage) throws IOException {
+		// Load the FXML file.
+		FXMLLoader loader = new FXMLLoader(getClass().getResource("Display.fxml"));
+		// Set the controller for the FXML.
+		loader.setController(m_Controller);
 		
+		// Load the scene.
+		Parent root = loader.load();
+		
+		// Create and set the scene.
+		Scene scene = new Scene(root);
+		stage.setScene(scene);
+		stage.setTitle("Wordle Game");
+		
+		// Configure and show the stage.
+		stage.setResizable(false);
+		stage.show();
 	}
 
 	/**
