@@ -6,6 +6,7 @@ import javafx.stage.Stage;
 import javafx.application.Application;
 
 import java.io.IOException;
+import java.util.Objects;
 
 /**
  * @author stamborskis
@@ -22,24 +23,16 @@ public class Display extends Application{
 		// You could initialize the Controller here or in the start method.
 		m_Controller = new Controller();
 	}
-	
+	public static void main(String[] args) {
+		launch(args);
+	}
 	@Override
 	public void start(Stage stage) throws IOException {
-		// Load the FXML file.
 		FXMLLoader loader = new FXMLLoader(getClass().getResource("Display.fxml"));
-		// Set the controller for the FXML.
 		loader.setController(m_Controller);
-		
-		// Load the scene.
 		Parent root = loader.load();
-		
-		// Create and set the scene.
 		Scene scene = new Scene(root);
 		stage.setScene(scene);
-		stage.setTitle("Wordle Game");
-		
-		// Configure and show the stage.
-		stage.setResizable(false);
 		stage.show();
 	}
 
