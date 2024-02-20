@@ -11,6 +11,8 @@ public class GameDriver {
 	private String correctWord;
 	private ArrayList<Character> guessedLetters;
 	private ArrayList<String> guessedWords;
+	private ArrayList<Character> greenLetters;
+	private Integer numberOfGuesses;
 	public static int MAX_GUESSES = 6;
 	private int usedGuesses;
 	public WordDataTable m_WordDataTable;
@@ -19,7 +21,7 @@ public class GameDriver {
 	public Controller m_Controller;
 
 	public GameDriver(){
-
+		this.usedGuesses = 0;
 	}
 
 	/**
@@ -99,6 +101,14 @@ public class GameDriver {
 
 	public void giveHintLetter(){
 		char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+		boolean flag = true;
+		while (flag){
+			if(greenLetters.contains(c)){
+				c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+			}else{
+				flag = false;
+			}
+		}
 		m_Controller.addHint(c);
 	}
 

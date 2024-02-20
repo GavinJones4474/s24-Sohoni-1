@@ -11,7 +11,7 @@ public class Controller {
 	public Display m_Display;
 
 	public Controller(){
-
+		this.m_GameDriver = new GameDriver();
 	}
 
 	/**
