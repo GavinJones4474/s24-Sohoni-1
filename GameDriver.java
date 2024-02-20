@@ -10,6 +10,8 @@ public class GameDriver {
 	private String correctWord;
 	private ArrayList<Character> guessedLetters;
 	private ArrayList<String> guessedWords;
+	private ArrayList<Character> greenLetters;
+	private Integer numberOfGuesses;
 	public static int MAX_GUESSES = 6;
 	private int usedGuesses;
 	public WordDataTable m_WordDataTable;
@@ -67,6 +69,9 @@ public class GameDriver {
 	private void addGuessedLetters(String word) {
 		for (int i = 0; i < word.length(); i++) {
 			guessedLetters.add(word.charAt(i));
+			if(word.charAt(i)==correctWord.charAt(i)){
+				greenLetters.add(word.charAt(i));
+			}
 			// Update the letter guess count, and if the word does not exist, add it to the map.
 			WordDataTable.letterGuessCounts.put(word.charAt(i),
 					WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
@@ -93,6 +98,14 @@ public class GameDriver {
 
 	public void giveHintLetter(){
 		char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+		boolean flag = true;
+		while (flag){
+			if(greenLetters.contains(c)){
+				c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+			}else{
+				flag = false;
+			}
+		}
 		m_Controller.addHint(c);
 	}
 

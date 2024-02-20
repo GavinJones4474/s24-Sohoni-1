@@ -35,7 +35,7 @@ public class Display extends Application{
 	}
 
 	public void addHint(char c){
-
+		System.out.println(c);
 	}
 
 	public void removeLetter(){
