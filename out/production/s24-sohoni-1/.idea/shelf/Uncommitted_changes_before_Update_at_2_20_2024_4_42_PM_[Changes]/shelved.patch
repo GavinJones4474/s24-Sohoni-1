@@ -1,18 +1,80 @@
-Index: s24-sohoni-1.iml
+Index: GameDriver.java
 IDEA additional info:
 Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
-<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<module type=\"JAVA_MODULE\" version=\"4\">\r\n  <component name=\"CheckStyle-IDEA-Module\" serialisationVersion=\"2\">\r\n    <option name=\"activeLocationsIds\" />\r\n  </component>\r\n  <component name=\"NewModuleRootManager\" inherit-compiler-output=\"true\">\r\n    <exclude-output />\r\n    <content url=\"file://$MODULE_DIR$\">\r\n      <sourceFolder url=\"file://$MODULE_DIR$\" isTestSource=\"false\" />\r\n    </content>\r\n    <orderEntry type=\"jdk\" jdkName=\"17\" jdkType=\"JavaSDK\" />\r\n    <orderEntry type=\"sourceFolder\" forTests=\"false\" />\r\n    <orderEntry type=\"library\" exported=\"\" name=\"javafx-sdk-19\" level=\"application\" />\r\n    <orderEntry type=\"library\" exported=\"\" name=\"lib\" level=\"application\" />\r\n    <orderEntry type=\"library\" exported=\"\" name=\"amd64\" level=\"project\" />\r\n  </component>\r\n</module>
+<+>import java.util.ArrayList;\r\nimport java.util.Objects;\r\n\r\n/**\r\n * @author stamborskis\r\n * @version 1.0\r\n * @created 13-Feb-2024 3:11:51 PM\r\n */\r\npublic class GameDriver {\r\n\r\n\tprivate String correctWord;\r\n\tprivate ArrayList<Character> guessedLetters;\r\n\tprivate ArrayList<String> guessedWords;\r\n\tprivate ArrayList<Character> greenLetters;\r\n\tprivate Integer numberOfGuesses;\r\n\tpublic static int MAX_GUESSES = 6;\r\n\tprivate int usedGuesses;\r\n\tpublic WordDataTable m_WordDataTable;\r\n\tpublic Display m_Display;\r\n\tpublic UserDataTable m_UserDataTable;\r\n\tpublic Controller m_Controller;\r\n\r\n\tpublic GameDriver(){\r\n\t\tthis.usedGuesses = 0;\r\n\t}\r\n\r\n\t/**\r\n\t * Getter for targetWord\r\n\t * @return A string representing the target word\r\n\t */\r\n\tprivate String getTargetWord(){\r\n\t\treturn \"\";\r\n\t}\r\n\r\n\t/**\r\n\t * Determines if a word is the same as the target word.\r\n\t * @param word The word input by the User.\r\n\t */\r\n\tprivate Boolean checkWordIsAnswer(String word){\r\n\t\treturn Objects.equals(correctWord, word);\r\n\t}\r\n\r\n\t/**\r\n\t * Updates game whenever the player submits a new word.\r\n\t * @param word The word input by the User.\r\n\t */\r\n\tpublic Boolean guessWord(String word){\r\n\t\tif (word.length() == WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {\r\n\t\t\tif (checkWordIsValid(word)) {\r\n\t\t\t\tusedGuesses++;\r\n\t\t\t\tguessedWords.add(word);\r\n\t\t\t\t// Update the word guess count, and if the word does not exist, add it to the map.\r\n\t\t\t\tWordDataTable.wordGuessCounts.put(word,\r\n\t\t\t\t\t\tWordDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);\r\n\t\t\t\taddGuessedLetters(word);\r\n\t\t\t\tif (checkWordIsAnswer(word)) {\r\n\t\t\t\t\t// TODO: Indicate to user that the guess was correct and the game is over\r\n\t\t\t\t} else {\r\n\t\t\t\t\tm_Display.setNextRowColors(determineWordColors(word));\r\n\t\t\t\t}\r\n\t\t\t\treturn true;\r\n\t\t\t} else {\r\n\t\t\t\t// TODO: Indicate to the user that the word is not in the word list\r\n\t\t\t\treturn false;\r\n\t\t\t}\r\n\t\t}\r\n\t\t// TODO: Indicate to the user that the word is not of the correct length\r\n\t\treturn false;\r\n\t}\r\n\t\r\n\t/**\r\n\t * Add each letter of the word to the guessed letters list.\r\n\t * @param word The word input by the User.\r\n\t */\r\n\tprivate void addGuessedLetters(String word) {\r\n\t\tfor (int i = 0; i < word.length(); i++) {\r\n\t\t\tguessedLetters.add(word.charAt(i));\r\n\t\t\t// Update the letter guess count, and if the word does not exist, add it to the map.\r\n\t\t\tWordDataTable.letterGuessCounts.put(word.charAt(i),\r\n\t\t\t\t\tWordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);\r\n\t\t}\r\n\t}\r\n\r\n\t/**\r\n\t * \r\n\t * @param type\r\n\t * @param username\r\n\t * @param password\r\n\t */\r\n\tpublic Boolean createUser(String type, String username, String password){\r\n\t\treturn false;\r\n\t}\r\n\r\n\t/**\r\n\t * \r\n\t * @param word\r\n\t */\r\n\tprivate String determineWordColors(String word){\r\n\t\treturn \"\";\r\n\t}\r\n\r\n\tpublic void giveHintLetter(){\r\n\t\tchar c = correctWord.charAt((int)(Math.random()*correctWord.length()));\r\n\t\tboolean flag = true;\r\n\t\twhile (flag){\r\n\t\t\tif(greenLetters.contains(c)){\r\n\t\t\t\tc = correctWord.charAt((int)(Math.random()*correctWord.length()));\r\n\t\t\t}else{\r\n\t\t\t\tflag = false;\r\n\t\t\t}\r\n\t\t}\r\n\t\tm_Controller.addHint(c, correctWord.indexOf(c));\r\n\t}\r\n\r\n\t/**\r\n\t * Checks if the word is valid based on the length and if it exists in the word list.\r\n\t * @param word The word input by the User.\r\n\t */\r\n\tprivate Boolean checkWordIsValid(String word){\r\n\t\treturn WordDataTable.words.contains(word);\r\n\t}\r\n\r\n\t/**\r\n\t * \r\n\t * @param username\r\n\t * @param password\r\n\t */\r\n\tpublic Boolean loginUser(String username, String password){\r\n\t\treturn false;\r\n\t}\r\n\r\n\tpublic int getUsedGuesses() {\r\n\t\treturn usedGuesses;\r\n\t}\r\n}
 Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
 <+>UTF-8
 ===================================================================
-diff --git a/s24-sohoni-1.iml b/s24-sohoni-1.iml
---- a/s24-sohoni-1.iml	(revision 78c6e83ae3c0297805981033aa74c85475b9407e)
-+++ b/s24-sohoni-1.iml	(date 1708468466883)
-@@ -12,6 +12,5 @@
-     <orderEntry type="sourceFolder" forTests="false" />
-     <orderEntry type="library" exported="" name="javafx-sdk-19" level="application" />
-     <orderEntry type="library" exported="" name="lib" level="application" />
--    <orderEntry type="library" exported="" name="amd64" level="project" />
-   </component>
- </module>
-\ No newline at end of file
+diff --git a/GameDriver.java b/GameDriver.java
+--- a/GameDriver.java	(revision 2a5b0ed3cfb740169d7373325bb64aba2427e8de)
++++ b/GameDriver.java	(date 1708468102882)
+@@ -4,7 +4,7 @@
+ /**
+  * @author stamborskis
+  * @version 1.0
+- * @created 13-Feb-2024 3:11:51 PM
++ * {@code @created} 13-Feb-2024 3:11:51 PM
+  */
+ public class GameDriver {
+ 
+@@ -83,9 +83,9 @@
+ 
+ 	/**
+ 	 * 
+-	 * @param type
+-	 * @param username
+-	 * @param password
++	 * @param type type of user, either user, admin, or tester
++	 * @param username the user's username for identification
++	 * @param password the user's password for security
+ 	 */
+ 	public Boolean createUser(String type, String username, String password){
+ 		return false;
+@@ -93,7 +93,7 @@
+ 
+ 	/**
+ 	 * 
+-	 * @param word
++	 * @param word the word whose correctness will be checked
+ 	 */
+ 	private String determineWordColors(String word){
+ 		return "";
+@@ -122,8 +122,8 @@
+ 
+ 	/**
+ 	 * 
+-	 * @param username
+-	 * @param password
++	 * @param username the user's username for identification
++	 * @param password the user's password for security
+ 	 */
+ 	public Boolean loginUser(String username, String password){
+ 		return false;
+Index: Display.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>\r\nimport javafx.fxml.FXMLLoader;\r\nimport javafx.scene.Parent;\r\nimport javafx.scene.Scene;\r\nimport javafx.stage.Stage;\r\nimport javafx.application.Application;\r\n\r\nimport java.io.IOException;\r\n\r\n/**\r\n * @author stamborskis\r\n * @version 1.0\r\n * @created 13-Feb-2024 3:11:41 PM\r\n */\r\npublic class Display extends Application{\r\n\r\n\tprivate char[][] inputLetters;\r\n\tpublic Controller m_Controller;\r\n\tpublic GameDriver m_GameDriver;\r\n\t\r\n\tpublic Display() {\r\n\t\t// You could initialize the Controller here or in the start method.\r\n\t\tm_Controller = new Controller();\r\n\t}\r\n\t\r\n\t@Override\r\n\tpublic void start(Stage stage) throws IOException {\r\n\t\t// Load the FXML file.\r\n\t\tFXMLLoader loader = new FXMLLoader(getClass().getResource(\"Display.fxml\"));\r\n\t\t// Set the controller for the FXML.\r\n\t\tloader.setController(m_Controller);\r\n\t\t\r\n\t\t// Load the scene.\r\n\t\tParent root = loader.load();\r\n\t\t\r\n\t\t// Create and set the scene.\r\n\t\tScene scene = new Scene(root);\r\n\t\tstage.setScene(scene);\r\n\t\tstage.setTitle(\"Wordle Game\");\r\n\t\t\r\n\t\t// Configure and show the stage.\r\n\t\tstage.setResizable(false);\r\n\t\tstage.show();\r\n\t}\r\n\r\n\t/**\r\n\t * \r\n\t * @param letter\r\n\t */\r\n\tpublic void addLetter(char letter){\r\n\r\n\t}\r\n\r\n\tpublic void pressHint(){\r\n\t\tm_Controller.giveHintLetter();\r\n\t}\r\n\r\n\tpublic void addHint(char c, int hintIndex){\r\n\t\tSystem.out.println(c + \" is at \" + hintIndex);\r\n\t}\r\n\r\n\tpublic void setNextRowColors(String colors) {\r\n\r\n\t}\r\n\r\n\tpublic void removeLetter(){\r\n\r\n\t}\r\n\r\n\tpublic Boolean submitGuess(){\r\n\t\tif (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES){\r\n\t\t\tchar[] guessLetters = inputLetters[m_GameDriver.getUsedGuesses()];\r\n\t\t\tStringBuilder word = new StringBuilder();\r\n\t\t\tfor (char c : guessLetters){\r\n\t\t\t\tword.append(c);\r\n\t\t\t}\r\n\t\t\t return m_Controller.guessWord(word.toString());\r\n\t\t}\r\n\t\treturn false;\r\n\t}\r\n\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Display.java b/Display.java
+--- a/Display.java	(revision 2a5b0ed3cfb740169d7373325bb64aba2427e8de)
++++ b/Display.java	(date 1708468102892)
+@@ -10,7 +10,7 @@
+ /**
+  * @author stamborskis
+  * @version 1.0
+- * @created 13-Feb-2024 3:11:41 PM
++ * {@code @created} 13-Feb-2024 3:11:41 PM
+  */
+ public class Display extends Application{
+ 
+@@ -45,7 +45,7 @@
+ 
+ 	/**
+ 	 * 
+-	 * @param letter
++	 * @param letter letter being added
+ 	 */
+ 	public void addLetter(char letter){
+ 

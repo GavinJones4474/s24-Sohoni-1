@@ -1,3 +1,5 @@
+package WordleGame;
+
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -34,7 +36,7 @@ public class GameDriver {
 
 	/**
 	 * Determines if a word is the same as the target word.
-	 * @param word The word input by the User.
+	 * @param word The word input by the WordleGame.User.
 	 */
 	private Boolean checkWordIsAnswer(String word){
 		return Objects.equals(correctWord, word);
@@ -42,7 +44,7 @@ public class GameDriver {
 
 	/**
 	 * Updates game whenever the player submits a new word.
-	 * @param word The word input by the User.
+	 * @param word The word input by the WordleGame.User.
 	 */
 	public Boolean guessWord(String word){
 		if (word.length() == WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
@@ -70,7 +72,7 @@ public class GameDriver {
 	
 	/**
 	 * Add each letter of the word to the guessed letters list.
-	 * @param word The word input by the User.
+	 * @param word The word input by the WordleGame.User.
 	 */
 	private void addGuessedLetters(String word) {
 		for (int i = 0; i < word.length(); i++) {
@@ -83,7 +85,7 @@ public class GameDriver {
 
 	/**
 	 * Determine the color that the display should show for each letter
-	 * @param word The word input by the User.
+	 * @param word The word input by the WordleGame.User.
 	 * @return a string of the same length as the input word, with a '+' in every green index, a '-' in every yellow
 	 * 			index, and a ' ' in every grey index
 	 */
@@ -133,7 +135,7 @@ public class GameDriver {
 
 	/**
 	 * Checks if the word is valid based on the length and if it exists in the word list.
-	 * @param word The word input by the User.
+	 * @param word The word input by the WordleGame.User.
 	 */
 	private Boolean checkWordIsValid(String word){
 		return WordDataTable.words.contains(word);

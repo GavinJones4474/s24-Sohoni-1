@@ -1,3 +1,4 @@
+package WordleGame;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -7,7 +8,6 @@ import javafx.stage.Stage;
 import javafx.application.Application;
 
 import java.io.IOException;
-import java.util.Objects;
 
 /**
  * @author stamborskis
