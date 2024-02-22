@@ -2,41 +2,39 @@ package WordleGame;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import javafx.application.Application;
 
 import java.io.IOException;
+import java.net.URL;
+import java.util.ResourceBundle;
 
 /**
  * @author stamborskis
  * @version 1.0
  * @created 13-Feb-2024 3:11:41 PM
  */
-public class Display extends Application {
+public class Display implements Initializable {
 
 	private char[][] inputLetters;
 	private int letterIndex = 0;
 	public Controller m_Controller;
 	public GameDriver m_GameDriver;
+	private TextField[][] textFields = new TextField[6][5];
+
+	@FXML
+	private GridPane gridPane;
+
 	
 	public Display() {
 		// You could initialize the Controller here or in the start method.
 		m_Controller = new Controller();
-	}
-
-	public static void main(String[] args) {
-		launch(args);
-	}
-
-	@Override
-	public void start(Stage stage) throws IOException {
-		FXMLLoader loader = new FXMLLoader(getClass().getResource("Display.fxml"));
-		Parent root = loader.load();
-		Scene scene = new Scene(root);
-		stage.setScene(scene);
-		stage.show();
 	}
 
 	/**
@@ -91,5 +89,18 @@ public class Display extends Application {
 
 	public void setNextRowColors(String colors) {
 
+	}
+
+	@Override
+	public void initialize(URL location, ResourceBundle resources) {
+		for (int i = 0; i < 6; i++) {
+			for (int j = 0; j < 5; j++) {
+				textFields[i][j] = new TextField();
+				gridPane.add(textFields[i][j], j, i);
+				textFields[i][j].setPrefHeight(45.833);
+				textFields[i][j].setPrefWidth(45.833);
+				textFields[i][j].setStyle("-fx-border-color: black");
+			}
+		}
 	}
 }
