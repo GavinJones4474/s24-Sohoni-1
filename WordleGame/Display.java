@@ -3,11 +3,13 @@ package WordleGame;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.application.Application;
 
@@ -95,11 +97,33 @@ public class Display implements Initializable {
 	public void initialize(URL location, ResourceBundle resources) {
 		for (int i = 0; i < 6; i++) {
 			for (int j = 0; j < 5; j++) {
+				final int row = i;
+				final int col = j;
 				textFields[i][j] = new TextField();
 				gridPane.add(textFields[i][j], j, i);
 				textFields[i][j].setPrefHeight(45.833);
 				textFields[i][j].setPrefWidth(45.833);
-				textFields[i][j].setStyle("-fx-border-color: black");
+				textFields[i][j].setStyle("-fx-border-color: grey");
+				textFields[i][j].setStyle("-fx-text-fill: black");
+				textFields[i][j].setFont(Font.font(18));
+				textFields[i][j].setAlignment(Pos.CENTER);
+
+				//Adding basic Wordle functionality
+				//Moves to next text field after a letter is entered
+				textFields[i][j].setOnKeyPressed(event -> {
+					if (col < 4 && !textFields[row][col].getText().isEmpty()) {
+						textFields[row][col + 1].requestFocus();
+						textFields[row][col].setStyle("-fx-border-color: black");
+					}
+				});
+
+				//Only allows letters to be types in the textFields
+				textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
+					textFields[row][col].setText(newValue.toUpperCase());
+					if (!newValue.matches("^[a-zA-Z]*$")) {
+						textFields[row][col].setText(oldValue);
+					}
+				});
 			}
 		}
 	}
