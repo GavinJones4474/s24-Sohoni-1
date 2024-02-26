@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 /**
+ * Performs the core logic operations of the Wordle Game
  * @author stamborskis
  * @version 1.0
  * @created 13-Feb-2024 3:11:51 PM
@@ -22,7 +23,9 @@ public class GameDriver {
 	public UserDataTable m_UserDataTable;
 	public Controller m_Controller;
 
-	public GameDriver(){
+	public GameDriver(Controller controller){
+		m_Controller = controller;
+		m_Display = controller.m_Display;
 		this.usedGuesses = 0;
 	}
 
@@ -111,10 +114,11 @@ public class GameDriver {
 	}
 
 	/**
-	 * 
-	 * @param type
-	 * @param username
-	 * @param password
+	 * Adds a new user to the UserDataTable
+	 * @param type the permission level of the created user
+	 * @param username the username for the new user (returns false if this value already exists in the table)
+	 * @param password the password for the new user
+	 * @return a boolean representing whether the user creation process was successful
 	 */
 	public Boolean createUser(String type, String username, String password){ //TODO: Implement method
 		return false;
@@ -142,14 +146,19 @@ public class GameDriver {
 	}
 
 	/**
-	 *
+	 * links active game to a user, allowing for stats to be stored between sessions
 	 * @param username user account name
 	 * @param password user account password
+	 * @return a boolean value indicating whether the login process was successful
 	 */
 	public Boolean loginUser(String username, String password){ //TODO: Implement method
 		return false;
 	}
 
+	/**
+	 * Basic getter for usedGuesses
+	 * @return an int representing the number of accepted guesses
+	 */
 	public int getUsedGuesses() {
 		return usedGuesses;
 	}

@@ -3,6 +3,7 @@ package WordleGame;
 import java.util.ArrayList;
 
 /**
+ * Specialized variant of controller that can run games from files or complete them via algorithm.
  * @author stamborskis
  * @version 1.0
  * @created 13-Feb-2024 3:11:32 PM
@@ -11,8 +12,8 @@ public class AIController extends Controller {
 
 	public WordDataTable m_WordDataTable;
 
-	public AIController(){
-
+	public AIController(Display display){
+		super(display);
 	}
 
 	public ArrayList<String> getPossibleWords(){
