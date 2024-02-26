@@ -11,22 +11,20 @@ import java.util.Objects;
  */
 public class GameDriver {
 
-	private String correctWord;
-	private ArrayList<Character> guessedLetters;
-	private ArrayList<String> guessedWords;
-	private ArrayList<Character> greenLetters;
+	private String correctWord = "files";
+	private ArrayList<Character> guessedLetters = new ArrayList<>();
+	private ArrayList<String> guessedWords = new ArrayList<>();
+	private ArrayList<Character> greenLetters = new ArrayList<>();
 	private Integer numberOfGuesses;
 	public static int MAX_GUESSES = 6;
 	private int usedGuesses;
+	private boolean hintUsed = false;
 	public WordDataTable m_WordDataTable;
-	public Display m_Display;
+	public Controller m_Controller = new Controller();
 	public UserDataTable m_UserDataTable;
-	public Controller m_Controller;
-
 	public GameDriver(Controller controller){
-		m_Controller = controller;
-		m_Display = controller.m_Display;
 		this.usedGuesses = 0;
+		m_Controller = controller;
 	}
 
 	/**
@@ -61,7 +59,7 @@ public class GameDriver {
 				if (checkWordIsAnswer(word)) {
 					// TODO: Indicate to user that the guess was correct and the game is over
 				} else {
-					m_Display.setNextRowColors(determineWordColors(word));
+					m_Controller.setNextRowColors(determineWordColors(word));
 				}
 				return true;
 			} else {
@@ -125,16 +123,20 @@ public class GameDriver {
 	}
 
 	public void giveHintLetter(){
-		char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
-		boolean flag = true;
-		while (flag){
-			if(greenLetters.contains(c)){
-				c = correctWord.charAt((int)(Math.random()*correctWord.length()));
-			}else{
-				flag = false;
+		if(!hintUsed){
+			char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+			boolean flag = true;
+			while (flag){
+				if(greenLetters.contains(c)){
+					c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+				}else{
+					flag = false;
+				}
 			}
+			greenLetters.add(c);
+			hintUsed = true;
+			m_Controller.addHint(c, correctWord.indexOf(c));
 		}
-		m_Controller.addHint(c, correctWord.indexOf(c));
 	}
 
 	/**
