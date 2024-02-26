@@ -10,8 +10,10 @@ public class Controller {
 	public GameDriver m_GameDriver;
 	public Display m_Display;
 
-	public Controller(){
-		this.m_GameDriver = new GameDriver();
+	public Controller(Display display){
+		m_Display = display;
+		this.m_GameDriver = new GameDriver(this);
+		display.m_GameDriver = this.m_GameDriver;
 	}
 
 	/**
