@@ -33,33 +33,32 @@ public class Display implements Initializable {
 	@FXML
 	private GridPane gridPane;
 
-	
+
 	public Display() {
 		// You could initialize the Controller here or in the start method.
 		m_Controller = new Controller();
 	}
 
 	/**
-	 * 
 	 * @param letter
 	 */
 	@FXML
-	public void addLetter(char letter){
-		if (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES && letterIndex<inputLetters[0].length) {
+	public void addLetter(char letter) {
+		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES && letterIndex < inputLetters[0].length) {
 			inputLetters[m_GameDriver.getUsedGuesses()][letterIndex++] = letter;
 		}
 	}
 
 	@FXML
-	public void removeLetter(){
-		if (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES) {
+	public void removeLetter() {
+		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES) {
 			inputLetters[m_GameDriver.getUsedGuesses()][--letterIndex] = '\0';
 		}
 	}
 
 	@FXML
-	public void submitGuess(){
-		if (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES) {
+	public void submitGuess() {
+		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES) {
 			if (letterIndex == inputLetters[0].length && sendGuessToController()) {
 				letterIndex = 0;
 			} else {
@@ -68,11 +67,11 @@ public class Display implements Initializable {
 		}
 	}
 
-	private Boolean sendGuessToController(){
-		if (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES){
+	private Boolean sendGuessToController() {
+		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES) {
 			char[] guessLetters = inputLetters[m_GameDriver.getUsedGuesses()];
 			StringBuilder word = new StringBuilder();
-			for (char c : guessLetters){
+			for (char c : guessLetters) {
 				word.append(c);
 			}
 			return m_Controller.guessWord(word.toString());
@@ -81,11 +80,11 @@ public class Display implements Initializable {
 	}
 
 	@FXML
-	public void pressHint(){
+	public void pressHint() {
 		m_Controller.giveHintLetter();
 	}
 
-	public void addHint(char c, int hintIndex){
+	public void addHint(char c, int hintIndex) {
 		System.out.println(c + " is at " + hintIndex);
 	}
 
@@ -110,9 +109,11 @@ public class Display implements Initializable {
 
 				//Adding basic Wordle functionality
 				//Moves to next text field after a letter is entered
-				textFields[i][j].setOnKeyPressed(event -> {
+				textFields[i][j].setOnKeyReleased(event -> {
 					if (col < 4 && !textFields[row][col].getText().isEmpty()) {
 						textFields[row][col + 1].requestFocus();
+						textFields[row][col].setStyle("-fx-border-color: black");
+					} else if (col == 4 && !textFields[row][col].getText().isEmpty()) {
 						textFields[row][col].setStyle("-fx-border-color: black");
 					}
 				});
