@@ -163,6 +163,10 @@ public class Display implements Initializable {
 				//Only allows letters to be types in the textFields/All uppercase
 				textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
 					textFields[row][col].setText(newValue.toUpperCase());
+					if (!newValue.matches("^[a-zA-Z]*$")) {
+						textFields[row][col].setText(oldValue);
+					}
+
 				});
 			}
 		}
