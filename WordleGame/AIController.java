@@ -12,10 +12,6 @@ public class AIController extends Controller {
 
 	public WordDataTable m_WordDataTable;
 
-	public AIController(Display display){
-		super(display);
-	}
-
 	public ArrayList<String> getPossibleWords(){
 		return null;
 	}
