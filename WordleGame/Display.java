@@ -8,6 +8,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
@@ -144,7 +145,12 @@ public class Display implements Initializable {
 
 				//Moves to next text field after a letter is entered
 				textFields[i][j].setOnKeyReleased(event -> {
-					if (col < 4 && !textFields[row][col].getText().isEmpty()) {
+					if (event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE) {
+						if (col > 0) {
+							textFields[row][col - 1].requestFocus();
+							textFields[row][col].setStyle("-fx-border-color: -fx-box-border");
+						}
+					} else if (col < 4 && !textFields[row][col].getText().isEmpty()) {
 						textFields[row][col + 1].requestFocus();
 						textFields[row][col].setStyle("-fx-border-color: black");
 					} else if (col == 4 && !textFields[row][col].getText().isEmpty()) {
@@ -157,9 +163,6 @@ public class Display implements Initializable {
 				//Only allows letters to be types in the textFields/All uppercase
 				textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
 					textFields[row][col].setText(newValue.toUpperCase());
-					if (!newValue.matches("^[a-zA-Z]*$")) {
-						textFields[row][col].setText(oldValue);
-					}
 				});
 			}
 		}
