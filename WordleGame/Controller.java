@@ -87,6 +87,8 @@ public class Controller extends Application{
 
 	public void getUserStats(){
 
+	}
+
     @FXML
     public void pressHint() {
         m_GameDriver.giveHintLetter();
