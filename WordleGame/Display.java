@@ -102,12 +102,20 @@ public class Display implements Initializable {
 				gridPane.add(textFields[i][j], j, i);
 				textFields[i][j].setPrefHeight(45.833);
 				textFields[i][j].setPrefWidth(45.833);
-				textFields[i][j].setStyle("-fx-border-color: grey");
 				textFields[i][j].setStyle("-fx-text-fill: black");
 				textFields[i][j].setFont(Font.font(18));
 				textFields[i][j].setAlignment(Pos.CENTER);
+				textFields[i][j].setStyle("-fx-text-inner-color: transparent");
+
 
 				//Adding basic Wordle functionality
+				//Only allows one letter per box
+				textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
+					if (newValue.length() > 1) {
+						textFields[row][col].setText(oldValue);
+					}
+				});
+
 				//Moves to next text field after a letter is entered
 				textFields[i][j].setOnKeyReleased(event -> {
 					if (col < 4 && !textFields[row][col].getText().isEmpty()) {
@@ -115,10 +123,12 @@ public class Display implements Initializable {
 						textFields[row][col].setStyle("-fx-border-color: black");
 					} else if (col == 4 && !textFields[row][col].getText().isEmpty()) {
 						textFields[row][col].setStyle("-fx-border-color: black");
+					} else {
+						textFields[row][col].setStyle("-fx-border-color: -fx-box-border");
 					}
 				});
 
-				//Only allows letters to be types in the textFields
+				//Only allows letters to be types in the textFields/All uppercase
 				textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
 					textFields[row][col].setText(newValue.toUpperCase());
 					if (!newValue.matches("^[a-zA-Z]*$")) {
