@@ -11,28 +11,46 @@ import java.util.Objects;
  */
 public class GameDriver {
 
-	private String correctWord = "files";
+	private String correctWord;
 	private ArrayList<Character> guessedLetters = new ArrayList<>();
 	private ArrayList<String> guessedWords = new ArrayList<>();
 	private ArrayList<Character> greenLetters = new ArrayList<>();
 	private Integer numberOfGuesses;
 	public static int MAX_GUESSES = 6;
-	private int usedGuesses;
+	private int usedGuesses = 0;
 	private boolean hintUsed = false;
 	public WordDataTable m_WordDataTable;
-	public Controller m_Controller = new Controller();
 	public UserDataTable m_UserDataTable;
+	public Controller m_Controller;
+
 	public GameDriver(Controller controller){
-		this.usedGuesses = 0;
 		m_Controller = controller;
+		m_WordDataTable = new WordDataTable();
+		correctWord = m_WordDataTable.getRandomWord();
 	}
 
 	/**
 	 * Getter for targetWord
 	 * @return A string representing the target word
 	 */
-	private String getTargetWord(){ //TODO: Implement method
+	public String getTargetWord(){ //TODO: Implement method
 		return "";
+	}
+
+	public boolean setTargetWord(String newWord){
+		if (usedGuesses==0 && newWord.length()== WordDataTable.wordLength && m_WordDataTable.contains(newWord)){
+			correctWord = newWord;
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Allows other classes to get the length of the correct word
+	 * @return
+	 */
+	public int getWordLength() {
+		return WordDataTable.wordLength;
 	}
 
 	/**
@@ -48,6 +66,7 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	public Boolean guessWord(String word){
+		word = word.toLowerCase();
 		if (word.length() == WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
 			if (checkWordIsValid(word)) {
 				usedGuesses++;
@@ -59,7 +78,7 @@ public class GameDriver {
 				if (checkWordIsAnswer(word)) {
 					// TODO: Indicate to user that the guess was correct and the game is over
 				} else {
-					m_Controller.setNextRowColors(determineWordColors(word));
+					m_Controller.updateWordWithColors(determineWordColors(word));
 				}
 				return true;
 			} else {
@@ -86,7 +105,7 @@ public class GameDriver {
 
 	/**
 	 * Determine the color that the display should show for each letter
-	 * @param word The word input by the WordleGame.User.
+	 * @param word The word input by the user
 	 * @return a string of the same length as the input word, with a '+' in every green index, a '-' in every yellow
 	 * 			index, and a ' ' in every grey index
 	 */
@@ -99,14 +118,14 @@ public class GameDriver {
 				wordArray[i] = '_';
 				target[i] = '_';
 				result[i] = '+';
-			}
+			} else result[i] = ' ';
 		}
 		for (int i=0; i<word.length(); ++i){
 			int index = String.copyValueOf(target).indexOf(wordArray[i]);
 			if (wordArray[i]!='_' && index!=-1){
 				result[i] = '-';
 				target[index] = '_';
-			} else result[i] = ' ';
+			}
 		}
 		return String.copyValueOf(result);
 	}

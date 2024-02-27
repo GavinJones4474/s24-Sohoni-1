@@ -24,6 +24,7 @@ public class WordDataTable {
 		letterGuessCounts = new HashMap<>(); // Initialize for 26 letters of the alphabet.
 		wordGuessCounts = new HashMap<>();
 		words = new ArrayList<>();
+		updateFromFile("WordleGame/WordlePossibleAnswerList.txt");
 	}
 	
 	/**
@@ -49,4 +50,7 @@ public class WordDataTable {
 		return words.contains(word);
 	}
 
+	public String getRandomWord() {
+		return words.get((int) (Math.random()*words.size()));
+	}
 }
