@@ -17,7 +17,6 @@ public class GameDriver {
     private ArrayList<Character> greenLetters;
     public static int MAX_GUESSES = 6;
     private int usedGuesses;
-    public Display m_Display;
     public Controller m_Controller;
     private boolean hintUsed = false;
     
@@ -26,7 +25,6 @@ public class GameDriver {
         guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
         m_Controller = controller;
-        m_Display = controller.m_Display;
         this.usedGuesses = 0;
         WordDataTable.updateFromFile("validwordlewords.txt");
         correctWord = WordDataTable.getRandomWord();
@@ -53,7 +51,6 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	public Boolean guessWord(String word){
-		usedGuesses++;
 		word = word.toLowerCase();
 		if (word.length() == WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
 			if (checkWordIsValid(word)) {
@@ -68,7 +65,7 @@ public class GameDriver {
 					// TODO: Indicate to user that the guess was correct and the game is over
 					System.out.println("Game is over out of guesses");
 				} else {
-					m_Display.setNextRowColors(determineWordColors(word));
+					m_Controller.setNextRowColors(determineWordColors(word));
 				}
 				return true;
 			} else {
