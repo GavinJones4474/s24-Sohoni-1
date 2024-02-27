@@ -148,6 +148,7 @@ public class Controller implements Initializable{
 				textFields[i][j].setOnKeyPressed(event -> {
 					if (event.getCode() == KeyCode.ENTER) {
 						handleEnterPress(event);
+						textFields[row + 1][col - 4].requestFocus();
 					}
 				});
 
