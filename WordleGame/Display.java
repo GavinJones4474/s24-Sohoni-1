@@ -139,13 +139,21 @@ public class Display implements Initializable {
 				textFields[i][j].setFont(Font.font(18));
 				textFields[i][j].setAlignment(Pos.CENTER);
 				//textFields[i][j].setStyle("-fx-text-inner-color: transparent");
-
+				
+				
 
 				//Adding basic Wordle functionality
 				//Only allows one letter per box
 				textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
 					if (newValue.length() > 1) {
 						textFields[row][col].setText(oldValue);
+					}
+				});
+				
+				// Set the onKeyPressed event handler for each TextField
+				textFields[i][j].setOnKeyPressed(event -> {
+					if (event.getCode() == KeyCode.ENTER) {
+						handleEnterPress(event);
 					}
 				});
 
