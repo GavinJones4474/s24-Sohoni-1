@@ -9,6 +9,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
@@ -70,13 +71,20 @@ public class Display implements Initializable {
 	@FXML
 	public void submitGuess() {
 		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES) {
-			if (letterIndex == inputLetters[0].length && sendGuessToController()) {
-				letterIndex = 0;
-			} else {
-				//TODO: Flash active row red when a bad guess is submitted
+			StringBuilder guess = new StringBuilder();
+			// Get the current guess row
+			int currentGuessRow = m_GameDriver.getUsedGuesses();
+			// Iterate through the columns in the current row to read the guess horizontally
+			for (int col = 0; col < textFields[currentGuessRow].length; col++) {
+				guess.append(textFields[currentGuessRow][col].getText());
 			}
+			System.out.println("Guess: " + guess);
+			m_GameDriver.guessWord(guess.toString().toLowerCase());
+		} else {
+			//TODO: Flash active row red when a bad guess is submitted
 		}
 	}
+
 
 	/**
 	 * Helper method that runs the string assembly and guess submission process
@@ -169,6 +177,14 @@ public class Display implements Initializable {
 
 				});
 			}
+		}
+
+	}
+
+	@FXML
+	public void handleEnterPress(KeyEvent event) {
+		if (event.getCode() == KeyCode.ENTER) {
+			submitGuess(); // Adjust this method to not require parameters
 		}
 	}
 }
