@@ -129,10 +129,10 @@ public class Display implements Initializable {
 				gridPane.add(textFields[i][j], j, i);
 				textFields[i][j].setPrefHeight(45.833);
 				textFields[i][j].setPrefWidth(45.833);
-				textFields[i][j].setStyle("-fx-text-fill: black");
+				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
 				textFields[i][j].setFont(Font.font(18));
 				textFields[i][j].setAlignment(Pos.CENTER);
-				textFields[i][j].setStyle("-fx-text-inner-color: transparent");
+				//textFields[i][j].setStyle("-fx-text-inner-color: transparent");
 
 
 				//Adding basic Wordle functionality
@@ -148,15 +148,15 @@ public class Display implements Initializable {
 					if (event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE) {
 						if (col > 0) {
 							textFields[row][col - 1].requestFocus();
-							textFields[row][col].setStyle("-fx-border-color: -fx-box-border");
+							textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
 						}
 					} else if (col < 4 && !textFields[row][col].getText().isEmpty()) {
 						textFields[row][col + 1].requestFocus();
-						textFields[row][col].setStyle("-fx-border-color: black");
+						textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 					} else if (col == 4 && !textFields[row][col].getText().isEmpty()) {
-						textFields[row][col].setStyle("-fx-border-color: black");
+						textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 					} else {
-						textFields[row][col].setStyle("-fx-border-color: -fx-box-border");
+						textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
 					}
 				});
 
