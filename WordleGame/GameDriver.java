@@ -10,49 +10,36 @@ import java.util.Objects;
  * @created 13-Feb-2024 3:11:51 PM
  */
 public class GameDriver {
-
-	private String correctWord;
-	private ArrayList<Character> guessedLetters = new ArrayList<>();
-	private ArrayList<String> guessedWords = new ArrayList<>();
-	private ArrayList<Character> greenLetters = new ArrayList<>();
-	private Integer numberOfGuesses;
-	public static int MAX_GUESSES = 6;
-	private int usedGuesses = 0;
-	private boolean hintUsed = false;
-	public WordDataTable m_WordDataTable;
-	public UserDataTable m_UserDataTable;
-	public Controller m_Controller;
-
-	public GameDriver(Controller controller){
-		m_Controller = controller;
-		m_WordDataTable = new WordDataTable();
-		correctWord = m_WordDataTable.getRandomWord();
-	}
-
+    
+    private String correctWord;
+    private ArrayList<Character> guessedLetters;
+    private ArrayList<String> guessedWords;
+    private ArrayList<Character> greenLetters;
+    public static int MAX_GUESSES = 6;
+    private int usedGuesses;
+    public Display m_Display;
+    public Controller m_Controller;
+    private boolean hintUsed = false;
+    
+    public GameDriver(Controller controller){
+        guessedWords = new ArrayList<>();
+        guessedLetters = new ArrayList<>();
+        greenLetters = new ArrayList<>();
+        m_Controller = controller;
+        m_Display = controller.m_Display;
+        this.usedGuesses = 0;
+        WordDataTable.updateFromFile("validwordlewords.txt");
+        correctWord = WordDataTable.getRandomWord();
+    }
+	
 	/**
 	 * Getter for targetWord
 	 * @return A string representing the target word
 	 */
-	public String getTargetWord(){ //TODO: Implement method
+	private String getTargetWord(){ //TODO: Implement method
 		return "";
 	}
-
-	public boolean setTargetWord(String newWord){
-		if (usedGuesses==0 && newWord.length()== WordDataTable.wordLength && m_WordDataTable.contains(newWord)){
-			correctWord = newWord;
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * Allows other classes to get the length of the correct word
-	 * @return
-	 */
-	public int getWordLength() {
-		return WordDataTable.wordLength;
-	}
-
+	
 	/**
 	 * Determines if a word is the same as the target word.
 	 * @param word The word input by the WordleGame.User.
@@ -60,12 +47,13 @@ public class GameDriver {
 	private Boolean checkWordIsAnswer(String word){
 		return Objects.equals(correctWord, word);
 	}
-
+	
 	/**
 	 * Updates game whenever the player submits a new word.
 	 * @param word The word input by the WordleGame.User.
 	 */
 	public Boolean guessWord(String word){
+		usedGuesses++;
 		word = word.toLowerCase();
 		if (word.length() == WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
 			if (checkWordIsValid(word)) {
@@ -75,17 +63,21 @@ public class GameDriver {
 				WordDataTable.wordGuessCounts.put(word,
 						WordDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
 				addGuessedLetters(word);
+				System.out.println("Word: " + word + " is valid");
 				if (checkWordIsAnswer(word)) {
 					// TODO: Indicate to user that the guess was correct and the game is over
+					System.out.println("Game is over out of guesses");
 				} else {
-					m_Controller.updateWordWithColors(determineWordColors(word));
+					m_Display.setNextRowColors(determineWordColors(word));
 				}
 				return true;
 			} else {
 				// TODO: Indicate to the user that the word is not in the word list
+				System.out.println("Word: " + word + " is not in the word list");
 				return false;
 			}
 		}
+		System.out.println("Word: " + word + " is not of correct length");
 		// TODO: Indicate to the user that the word is not of the correct length
 		return false;
 	}
@@ -102,7 +94,7 @@ public class GameDriver {
 					WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
 	}
-
+	
 	/**
 	 * Determine the color that the display should show for each letter
 	 * @param word The word input by the user
@@ -129,7 +121,7 @@ public class GameDriver {
 		}
 		return String.copyValueOf(result);
 	}
-
+	
 	/**
 	 * Adds a new user to the UserDataTable
 	 * @param type the permission level of the created user
@@ -140,7 +132,7 @@ public class GameDriver {
 	public Boolean createUser(String type, String username, String password){ //TODO: Implement method
 		return false;
 	}
-
+	
 	public void giveHintLetter(){
 		if(!hintUsed){
 			char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
@@ -157,7 +149,7 @@ public class GameDriver {
 			m_Controller.addHint(c, correctWord.indexOf(c));
 		}
 	}
-
+	
 	/**
 	 * Checks if the word is valid based on the length and if it exists in the word list.
 	 * @param word The word input by the WordleGame.User.
@@ -165,7 +157,7 @@ public class GameDriver {
 	private Boolean checkWordIsValid(String word){
 		return WordDataTable.words.contains(word);
 	}
-
+	
 	/**
 	 * links active game to a user, allowing for stats to be stored between sessions
 	 * @param username user account name
@@ -175,7 +167,7 @@ public class GameDriver {
 	public Boolean loginUser(String username, String password){ //TODO: Implement method
 		return false;
 	}
-
+	
 	/**
 	 * Basic getter for usedGuesses
 	 * @return an int representing the number of accepted guesses
