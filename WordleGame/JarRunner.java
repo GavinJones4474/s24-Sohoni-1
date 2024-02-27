@@ -5,6 +5,6 @@ package WordleGame;
  */
 public class JarRunner {
     public static void main(String[] args) {
-        Controller.main(args);
+        Main.main(args);
     }
 }
