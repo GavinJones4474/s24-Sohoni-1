@@ -143,7 +143,7 @@ public class GameDriver {
 			}
 			greenLetters.add(c);
 			hintUsed = true;
-			m_Controller.addHint(c, correctWord.indexOf(c));
+			m_Controller.addHint(c, correctWord.indexOf(c), usedGuesses);
 		}
 	}
 	

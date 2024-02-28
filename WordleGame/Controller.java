@@ -3,6 +3,7 @@ package WordleGame;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -24,6 +25,8 @@ public class Controller implements Initializable{
 	private int letterIndex = 0;
 	public GameDriver m_GameDriver;
 	private TextField[][] textFields = new TextField[6][5];
+	@FXML
+	private Button hintButton;
 
 	@FXML
 	private GridPane gridPane;
@@ -107,8 +110,10 @@ public class Controller implements Initializable{
 	 * @param c the character in the hint's location
 	 * @param hintIndex the index of the character that the hint is indicating
 	 */
-	public void addHint(char c, int hintIndex){
+	public void addHint(char c, int hintIndex, int usedGuesses){
 		System.out.println(c + " is at " + hintIndex);
+		textFields[usedGuesses][hintIndex].setText(String.valueOf(c));
+		hintButton.setDisable(true);
 	}
 
 	/**
