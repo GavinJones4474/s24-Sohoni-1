@@ -153,7 +153,11 @@ public class Controller implements Initializable{
 				textFields[i][j].setOnKeyPressed(event -> {
 					if (event.getCode() == KeyCode.ENTER) {
 						handleEnterPress(event);
-						textFields[row + 1][col - 4].requestFocus();
+						if (row == 5) {
+							System.out.println("Game Over");
+						} else {
+							textFields[row + 1][0].requestFocus();
+						}
 					}
 				});
 
@@ -162,6 +166,8 @@ public class Controller implements Initializable{
 					if (event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE) {
 						if (col > 0) {
 							textFields[row][col - 1].requestFocus();
+							textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
+						} else {
 							textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
 						}
 					} else if (col < 4 && !textFields[row][col].getText().isEmpty()) {
