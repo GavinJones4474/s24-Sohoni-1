@@ -1,3 +1,5 @@
+package WordleGame;
+
 import java.util.HashMap;
 
 /**
