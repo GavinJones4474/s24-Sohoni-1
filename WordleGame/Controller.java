@@ -80,23 +80,6 @@ public class Controller implements Initializable{
 		}
 	}
 
-
-	/**
-	 * Helper method that runs the string assembly and guess submission process
-	 * @return boolean indicating whether the word was accepted as a valid guess
-	 */
-	private Boolean sendGuessToController(){
-		if (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES){
-			char[] guessLetters = inputLetters[m_GameDriver.getUsedGuesses()];
-			StringBuilder word = new StringBuilder();
-			for (char c : guessLetters) {
-				word.append(c);
-			}
-			return m_GameDriver.guessWord(word.toString());
-		}
-		return false;
-	}
-
 	/**
 	 * FXML method which runs the hint display when a user requests a hint
 	 */
@@ -137,9 +120,6 @@ public class Controller implements Initializable{
 				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
 				textFields[i][j].setFont(Font.font(18));
 				textFields[i][j].setAlignment(Pos.CENTER);
-				//textFields[i][j].setStyle("-fx-text-inner-color: transparent");
-				
-				
 
 				//Adding basic Wordle functionality
 				//Only allows one letter per box
@@ -153,6 +133,10 @@ public class Controller implements Initializable{
 				textFields[i][j].setOnKeyPressed(event -> {
 					if (event.getCode() == KeyCode.ENTER) {
 						handleEnterPress(event);
+						for (int c = 0; c < 5; c++) {
+							textFields[row][c].setMouseTransparent(true);
+							textFields[row][c].setFocusTraversable(false);
+						}
 						if (row == 5) {
 							System.out.println("Game Over");
 						} else {
@@ -186,7 +170,6 @@ public class Controller implements Initializable{
 					if (!newValue.matches("^[a-zA-Z]*$")) {
 						textFields[row][col].setText(oldValue);
 					}
-
 				});
 			}
 		}
