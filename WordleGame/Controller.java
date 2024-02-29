@@ -74,7 +74,13 @@ public class Controller implements Initializable{
 				guess.append(textFields[currentGuessRow][col].getText());
 			}
 			System.out.println("Guess: " + guess);
-			m_GameDriver.guessWord(guess.toString().toLowerCase());
+			if(m_GameDriver.guessWord(guess.toString().toLowerCase())) {
+				for (int c = 0; c < 5; c++) {
+					textFields[currentGuessRow][c].setMouseTransparent(true);
+					textFields[currentGuessRow][c].setFocusTraversable(false);
+					textFields[currentGuessRow + 1][0].requestFocus();
+				}
+			}
 		} else {
 			//TODO: Flash active row red when a bad guess is submitted
 		}
@@ -133,14 +139,8 @@ public class Controller implements Initializable{
 				textFields[i][j].setOnKeyPressed(event -> {
 					if (event.getCode() == KeyCode.ENTER) {
 						handleEnterPress(event);
-						for (int c = 0; c < 5; c++) {
-							textFields[row][c].setMouseTransparent(true);
-							textFields[row][c].setFocusTraversable(false);
-						}
 						if (row == 5) {
 							System.out.println("Game Over");
-						} else {
-							textFields[row + 1][0].requestFocus();
 						}
 					}
 				});
