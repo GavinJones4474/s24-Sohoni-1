@@ -1,5 +1,12 @@
 package WordleGame;
 
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -62,8 +69,7 @@ public class GameDriver {
 				addGuessedLetters(word);
 				System.out.println("Word: " + word + " is valid");
 				if (checkWordIsAnswer(word)) {
-					// TODO: Indicate to user that the guess was correct and the game is over
-					System.out.println("Game is over out of guesses");
+					showWinScreen();
 				} else {
 					m_Controller.setNextRowColors(determineWordColors(word));
 				}
@@ -171,5 +177,23 @@ public class GameDriver {
 	 */
 	public int getUsedGuesses() {
 		return usedGuesses;
+	}
+
+	private void showWinScreen() {
+		Stage winScreen = new Stage();
+		winScreen.setTitle("Word Guessed");
+		Label label = new Label("Word Guessed You Win!");
+		Label numGuessed = new Label("Amount of Guesses:");
+		Label number = new Label (Integer.toString(usedGuesses));
+		label.setStyle("-fx-text-fill: white");
+		numGuessed.setStyle("-fx-text-fill: white");
+		number.setStyle("-fx-text-fill: white");
+		VBox layout= new VBox(10);
+		layout.getChildren().addAll(label, numGuessed, number);
+		layout.setAlignment(Pos.CENTER);
+		Scene winScene = new Scene(layout, 300, 250);
+		layout.setStyle("-fx-background-color: black");
+		winScreen.setScene(winScene);
+		winScreen.show();
 	}
 }
