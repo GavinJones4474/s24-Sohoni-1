@@ -1,15 +1,19 @@
 package WordleGame;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Font;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
@@ -21,20 +25,29 @@ import java.util.ResourceBundle;
  */
 public class Controller implements Initializable{
 
+	// internal variables
 	private char[][] inputLetters;
 	private int letterIndex = 0;
 	public GameDriver m_GameDriver;
+	private LoginPage m_LoginPage;
+	// Display.fxml fx-id variables
 	private TextField[][] textFields = new TextField[6][5];
 	@FXML
 	private Button hintButton;
-
 	@FXML
 	private GridPane gridPane;
 
-
-	public Controller() {
+	public Controller() throws IOException {
 		// Start initialization chain
 		m_GameDriver = new GameDriver(this);
+		FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("LoginPage.fxml"));
+		Scene loginScene = new Scene(loginLoader.load());
+		m_LoginPage = loginLoader.getController();
+		Stage loginStage = new Stage();
+		loginStage.setScene(loginScene);
+		m_LoginPage.setM_GameDriver(m_GameDriver);
+		m_LoginPage.setStage(loginStage);
+		loginStage.showAndWait();
 	}
 
 	/**

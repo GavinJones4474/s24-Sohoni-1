@@ -1,5 +1,6 @@
 package WordleGame;
 
+import java.io.IOException;
 import java.util.ArrayList;
 
 /**
@@ -12,7 +13,7 @@ public class AIController extends Controller {
 	
 	public WordDataTable m_WordDataTable;
 	
-	public AIController(){
+	public AIController() throws IOException {
 
 	}
 	
