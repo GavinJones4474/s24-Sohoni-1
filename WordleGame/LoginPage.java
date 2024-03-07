@@ -67,6 +67,7 @@ public class LoginPage {
 
     @FXML
     public void ConfirmPossibleAccountInfo() {
+        badValueLabel.setVisible(false);
         if (!Objects.equals(usernameBox.getText(), "") && !Objects.equals(passwordBox.getText(), "")){
             loginButton.setDisable(false);
             createAccountButton.setDisable(false);
@@ -81,6 +82,9 @@ public class LoginPage {
         if (m_GameDriver.loginUser(usernameBox.getText(), passwordBox.getText())){
             userSet = true;
             stage.close();
+        } else {
+            badValueLabel.setText("Incorrect Username or Password");
+            badValueLabel.setVisible(true);
         }
     }
 
@@ -89,6 +93,9 @@ public class LoginPage {
         if (m_GameDriver.createUser("user", usernameBox.getText(), passwordBox.getText())){
             userSet = true;
             stage.close();
+        } else {
+            badValueLabel.setText("Cannot create an account with this username/password");
+            badValueLabel.setVisible(true);
         }
     }
 
