@@ -170,6 +170,23 @@ public class GameDriver {
 	public Boolean loginUser(String username, String password){ //TODO: Implement method
 		return false;
 	}
+
+	/**
+	 * creates a new user, then logs in to that new user
+	 * @param username user account name
+	 * @param password user account password
+	 * @return a boolean value indicating whether the account creation process was successful
+	 */
+	public Boolean createUser(String username, String password){ //TODO: Implement method
+		return false;
+	}
+
+	/**
+	 * Tells UserDataTable to swap to the guest profile
+	 */
+	public void playAsGuest() {
+
+	}
 	
 	/**
 	 * Basic getter for usedGuesses
