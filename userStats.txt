@@ -1,2 +1,2 @@
-t, i, l, e, s, t, o, w, e, r, d, o, c, k, s, f, a, v, u, s, n, a, m, e, s, a, m, a, z, e, h, e, l, l, o, 
-tiles, tower, docks, favus, names, amaze, hello, 
+h, e, l, l, o, 
+hello, 

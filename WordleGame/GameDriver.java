@@ -7,7 +7,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.File;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -30,8 +29,12 @@ public class GameDriver {
     private int usedGuesses;
     public Controller m_Controller;
     private boolean hintUsed = false;
-    
-    public GameDriver(Controller controller){
+
+	/**
+	 * Constructor which instantiates all the back-end computation and storage classes
+	 * @param controller the Controller connected to this GameDriver
+	 */
+	public GameDriver(Controller controller){
         guessedWords = new ArrayList<>();
         guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
@@ -153,7 +156,10 @@ public class GameDriver {
 	public Boolean createUser(String type, String username, String password){ //TODO: Implement method
 		return false;
 	}
-	
+
+	/**
+	 * Selects a letter the user has not yet found and tells the Controller to display it in the correct location
+	 */
 	public void giveHintLetter(){
 		if(!hintUsed){
 			char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
@@ -214,6 +220,9 @@ public class GameDriver {
 		return usedGuesses;
 	}
 
+	/**
+	 * Creates and displays a victory screen showing information about how many guesses the game took
+	 */
 	private void showWinScreen() {
 		Stage winScreen = new Stage();
 		winScreen.setTitle("Word Guessed");
