@@ -1,17 +1,26 @@
 package WordleGame;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Font;
+import javafx.stage.Stage;
 
+import java.io.IOException;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.net.URL;
-import java.util.ResourceBundle;
+import java.util.*;
 
 /**
  * Holds all the display information and any methods that allow a user to interact with the game
@@ -21,20 +30,47 @@ import java.util.ResourceBundle;
  */
 public class Controller implements Initializable{
 
+	// internal variables
 	private char[][] inputLetters;
 	private int letterIndex = 0;
 	public GameDriver m_GameDriver;
+	private LoginPage m_LoginPage;
+	// Display.fxml fx-id variables
 	private TextField[][] textFields = new TextField[6][5];
 	@FXML
 	private Button hintButton;
-
+	@FXML
+	private Button statsButton;
 	@FXML
 	private GridPane gridPane;
 
+	@FXML
+	private TextArea userCommonLetters;
 
-	public Controller() {
+	@FXML
+	private ScrollPane scrollPaneLetters;
+
+	@FXML
+	private TextArea userCommonWords;
+
+	@FXML
+	private ScrollPane scrollPaneWords;
+
+	@FXML
+	private Button backButton;
+
+
+	public Controller() throws IOException {
 		// Start initialization chain
 		m_GameDriver = new GameDriver(this);
+		FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("LoginPage.fxml"));
+		Scene loginScene = new Scene(loginLoader.load());
+		m_LoginPage = loginLoader.getController();
+		Stage loginStage = new Stage();
+		loginStage.setScene(loginScene);
+		m_LoginPage.setM_GameDriver(m_GameDriver);
+		m_LoginPage.setStage(loginStage);
+		loginStage.showAndWait();
 	}
 
 	/**
@@ -64,7 +100,7 @@ public class Controller implements Initializable{
 	 * FXML method which runs the guess submission process
 	 */
 	@FXML
-	public void submitGuess() {
+	public void submitGuess() throws IOException {
 		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES) {
 			StringBuilder guess = new StringBuilder();
 			// Get the current guess row
@@ -74,7 +110,7 @@ public class Controller implements Initializable{
 				guess.append(textFields[currentGuessRow][col].getText());
 			}
 			System.out.println("Guess: " + guess);
-			if(m_GameDriver.guessWord(guess.toString().toLowerCase())) {
+			if(m_GameDriver.guessWord(guess.toString().toLowerCase()) && m_GameDriver.getUsedGuesses()<6) {
 				for (int c = 0; c < 5; c++) {
 					textFields[currentGuessRow][c].setMouseTransparent(true);
 					textFields[currentGuessRow][c].setFocusTraversable(false);
@@ -115,6 +151,11 @@ public class Controller implements Initializable{
 
 	@Override
 	public void initialize(URL location, ResourceBundle resources) {
+		userCommonLetters.setVisible(false);
+		scrollPaneLetters.setVisible(false);
+		userCommonWords.setVisible(false);
+		scrollPaneWords.setVisible(false);
+		backButton.setVisible(false);
 		for (int i = 0; i < 6; i++) {
 			for (int j = 0; j < 5; j++) {
 				final int row = i;
@@ -138,7 +179,11 @@ public class Controller implements Initializable{
 				// Set the onKeyPressed event handler for each TextField
 				textFields[i][j].setOnKeyPressed(event -> {
 					if (event.getCode() == KeyCode.ENTER) {
-						handleEnterPress(event);
+						try {
+							handleEnterPress(event);
+						} catch (IOException e) {
+							throw new RuntimeException(e);
+						}
 						if (row == 5) {
 							System.out.println("Game Over");
 						}
@@ -177,9 +222,105 @@ public class Controller implements Initializable{
 	}
 
 	@FXML
-	public void handleEnterPress(KeyEvent event) {
+	public void handleEnterPress(KeyEvent event) throws IOException {
 		if (event.getCode() == KeyCode.ENTER) {
 			submitGuess(); // Adjust this method to not require parameters
 		}
+	}
+
+	public void backButton(){
+		userCommonLetters.setText("");
+		userCommonWords.setText("");
+		gridPane.setVisible(true);
+		hintButton.setVisible(true);
+		statsButton.setVisible(true);
+		userCommonLetters.setVisible(false);
+		scrollPaneLetters.setVisible(false);
+		userCommonWords.setVisible(false);
+		scrollPaneWords.setVisible(false);
+		backButton.setVisible(false);
+	}
+
+	public void viewStats() throws FileNotFoundException {
+		gridPane.setVisible(false);
+		hintButton.setVisible(false);
+		statsButton.setVisible(false);
+		userCommonLetters.setVisible(true);
+		scrollPaneLetters.setVisible(true);
+		userCommonWords.setVisible(true);
+		scrollPaneWords.setVisible(true);
+		backButton.setVisible(true);
+		userCommonWords.setDisable(true);
+		userCommonLetters.setDisable(true);
+		ArrayList<Character> letters = new ArrayList<>();
+		ArrayList<String> words = new ArrayList<>();
+		Scanner scanner = new Scanner(new File("userStats.txt"));
+		String[] fileChars;
+		String[] fileStr;
+		if(scanner.hasNext()){
+			fileChars = scanner.nextLine().split(",");
+			fileStr = scanner.nextLine().split(",");
+		}else{
+			fileChars = new String[0];
+			fileStr = new String[0];
+		}
+		for (int i = 0; i < fileChars.length-1; i++) {
+			if(fileChars[i].charAt(0) == ' '){
+				letters.add(fileChars[i].charAt(1));
+			}else{
+				letters.add(fileChars[i].charAt(0));
+			}
+		}
+		for (int i = 0; i < fileStr.length-1; i++) {
+			if(fileStr[i].charAt(0) == ' '){
+				words.add(fileStr[i].substring(1,fileStr[i].length()));
+			}else{
+				words.add(fileStr[i]);
+			}
+		}
+		Set<Character> distinct = new HashSet<>(letters);
+		String str = "";
+		ArrayList<Character> orderedLetters = new ArrayList<>();
+		for (Character s: distinct) {
+			if(orderedLetters.size()>=1){
+				for (int i = 0; i < orderedLetters.size(); i++) {
+					if(Collections.frequency(letters, orderedLetters.get(i))<Collections.frequency(letters, s)){
+						orderedLetters.add(i, s);
+						break;
+					}
+				}
+				if(!orderedLetters.contains(s)){
+					orderedLetters.add(s);
+				}
+			}else{
+				orderedLetters.add(s);
+			}
+		}
+		for (int i = orderedLetters.size()-1; i >= 0; i--) {
+			str = orderedLetters.get(i).toString().toUpperCase() + ": " + Collections.frequency(letters, orderedLetters.get(i)) + "\n" + str;
+		}
+		Set<String> distinct1 = new HashSet<>(words);
+		String str1 = "";
+		ArrayList<String> orderedWords = new ArrayList<>();
+		for (String t: distinct1) {
+			if(orderedWords.size()>=1){
+				for (int i = 0; i < orderedWords.size(); i++) {
+					if(Collections.frequency(words, orderedWords.get(i))<Collections.frequency(words, t)){
+						orderedWords.add(i, t);
+						break;
+					}
+				}
+				if(!orderedWords.contains(t)){
+					orderedWords.add(t);
+				}
+			}else{
+				orderedWords.add(t);
+			}
+		}
+		for (int i = orderedWords.size()-1; i >= 0; i--) {
+			str1 = orderedWords.get(i) + ": " + Collections.frequency(words, orderedWords.get(i)) + "\n" + str1;
+		}
+		userCommonLetters.setText(str);
+		userCommonWords.setText(str1);
 	}
 }
