@@ -6,9 +6,13 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import java.awt.*;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.Scanner;
 
 /**
  * Performs the core logic operations of the Wordle Game
@@ -57,7 +61,7 @@ public class GameDriver {
 	 * Updates game whenever the player submits a new word.
 	 * @param word The word input by the WordleGame.User.
 	 */
-	public Boolean guessWord(String word){
+	public Boolean guessWord(String word) throws IOException {
 		word = word.toLowerCase();
 		if (word.length() == WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
 			if (checkWordIsValid(word)) {
@@ -89,13 +93,27 @@ public class GameDriver {
 	 * Add each letter of the word to the guessed letters list.
 	 * @param word The word input by the WordleGame.User.
 	 */
-	private void addGuessedLetters(String word) {
+	private void addGuessedLetters(String word) throws IOException {
 		for (int i = 0; i < word.length(); i++) {
 			guessedLetters.add(word.charAt(i));
 			// Update the letter guess count, and if the word does not exist, add it to the map.
 			WordDataTable.letterGuessCounts.put(word.charAt(i),
 					WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
+		Scanner scanner = new Scanner(new File("userStats.txt"));
+		String prevLetters = "";
+		String prevWords = "";
+		if(scanner.hasNext()){
+			prevLetters = scanner.nextLine();
+			System.out.println(prevLetters);
+			prevWords = scanner.nextLine();
+		}
+		FileWriter file = new FileWriter("userStats.txt");
+		for (int i = 0; i < word.length(); i++) {
+			file.write(word.charAt(i)+ ", ");
+		}
+		file.write(prevLetters + "\n" + word + ", " + prevWords);
+		file.close();
 	}
 	
 	/**
@@ -213,4 +231,5 @@ public class GameDriver {
 		winScreen.setScene(winScene);
 		winScreen.show();
 	}
+
 }
