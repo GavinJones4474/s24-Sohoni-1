@@ -35,7 +35,7 @@ public class Controller implements Initializable{
 	private int letterIndex = 0;
 	public GameDriver m_GameDriver;
 	private LoginPage m_LoginPage;
-	// Display.fxml fx-id variables
+	// fx-id variables for gameplay
 	private TextField[][] textFields = new TextField[6][5];
 	@FXML
 	private Button hintButton;
@@ -43,26 +43,26 @@ public class Controller implements Initializable{
 	private Button statsButton;
 	@FXML
 	private GridPane gridPane;
-
+	// fx-id variables for stats view
 	@FXML
 	private TextArea userCommonLetters;
-
 	@FXML
 	private ScrollPane scrollPaneLetters;
-
 	@FXML
 	private TextArea userCommonWords;
-
 	@FXML
 	private ScrollPane scrollPaneWords;
-
 	@FXML
 	private Button backButton;
 
-
+	/**
+	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
+	 * @throws IOException occurs if there was an error while saving data to the stat storage file
+	 */
 	public Controller() throws IOException {
 		// Start initialization chain
 		m_GameDriver = new GameDriver(this);
+		// Prepare login page
 		FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("LoginPage.fxml"));
 		Scene loginScene = new Scene(loginLoader.load());
 		m_LoginPage = loginLoader.getController();
@@ -70,7 +70,7 @@ public class Controller implements Initializable{
 		loginStage.setScene(loginScene);
 		m_LoginPage.setM_GameDriver(m_GameDriver);
 		m_LoginPage.setStage(loginStage);
-		loginStage.showAndWait();
+		loginStage.showAndWait(); //ensure gameplay stage does not display until the login process is complete
 	}
 
 	/**
@@ -149,13 +149,13 @@ public class Controller implements Initializable{
 
 	}
 
+	/**
+	 * Prepares the TextField array so the user can view and input words, and adds the event filters which allow for keyboard inputs
+	 * @param location unused
+	 * @param resources unused
+	 */
 	@Override
 	public void initialize(URL location, ResourceBundle resources) {
-		userCommonLetters.setVisible(false);
-		scrollPaneLetters.setVisible(false);
-		userCommonWords.setVisible(false);
-		scrollPaneWords.setVisible(false);
-		backButton.setVisible(false);
 		for (int i = 0; i < 6; i++) {
 			for (int j = 0; j < 5; j++) {
 				final int row = i;
@@ -221,13 +221,22 @@ public class Controller implements Initializable{
 
 	}
 
+	/**
+	 * Triggers the submitGuess method if an ENTER keycode is received
+	 * @param event the event associated with the enter key press
+	 * @throws IOException occurs if there was an error while saving data to the stat storage file
+	 */
 	@FXML
 	public void handleEnterPress(KeyEvent event) throws IOException {
 		if (event.getCode() == KeyCode.ENTER) {
-			submitGuess(); // Adjust this method to not require parameters
+			submitGuess();
 		}
 	}
 
+	/**
+	 * Swaps back to the game view from the stats page
+	 */
+	@FXML
 	public void backButton(){
 		userCommonLetters.setText("");
 		userCommonWords.setText("");
@@ -241,6 +250,11 @@ public class Controller implements Initializable{
 		backButton.setVisible(false);
 	}
 
+	/**
+	 * Assembles the stats page information, then takes away the game view and pulls up the stats page
+	 * @throws FileNotFoundException occurs if there is an error while parsing the stat storage file
+	 */
+	@FXML
 	public void viewStats() throws FileNotFoundException {
 		gridPane.setVisible(false);
 		hintButton.setVisible(false);
@@ -273,7 +287,7 @@ public class Controller implements Initializable{
 		}
 		for (int i = 0; i < fileStr.length-1; i++) {
 			if(fileStr[i].charAt(0) == ' '){
-				words.add(fileStr[i].substring(1,fileStr[i].length()));
+				words.add(fileStr[i].substring(1));
 			}else{
 				words.add(fileStr[i]);
 			}
