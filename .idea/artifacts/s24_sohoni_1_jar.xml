@@ -71,6 +71,9 @@
       <element id="file-copy" path="$PROJECT_DIR$/../../../../Program Files/Java/javafx-sdk-19/bin/ucrtbase.dll" />
       <element id="file-copy" path="$PROJECT_DIR$/../../../../Program Files/Java/javafx-sdk-19/bin/vcruntime140.dll" />
       <element id="file-copy" path="$PROJECT_DIR$/../../../../Program Files/Java/javafx-sdk-19/bin/vcruntime140_1.dll" />
+      <element id="file-copy" path="$PROJECT_DIR$/Resources/userStats.txt" />
+      <element id="file-copy" path="$PROJECT_DIR$/Resources/WordlePossibleGuessList.txt" />
+      <element id="file-copy" path="$PROJECT_DIR$/Resources/WordlePossibleAnswerList.txt" />
     </root>
   </artifact>
 </component>

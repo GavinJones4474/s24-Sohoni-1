@@ -1,12 +1,10 @@
 package WordleGame;
 
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Objects;
 
 /**
  * @author stamborskis
@@ -28,7 +26,7 @@ public class WordDataTable {
 		letterGuessCounts = new HashMap<>();
 		wordGuessCounts = new HashMap<>();
 		words = new ArrayList<>();
-		updateFromFile("WordleGame/WordlePossibleAnswerList.txt");
+		updateFromFile("WordlePossibleAnswerList.txt");
 	}
 	
 	public static String getRandomWord() {
@@ -46,7 +44,7 @@ public class WordDataTable {
 		// If the file is in the same package as the WordDataTable class, you could also use
 		// `WordDataTable.class.getProtectionDomain().getCodeSource().getLocation().getPath()`
 		// to get the path to the compiled .class files and then append the file name to it.
-		String pathToFile = System.getProperty("user.dir") + "/WordleGame/" + fileName;
+		String pathToFile = System.getProperty("user.dir") + "/Resources/" + fileName;
 		try (BufferedReader reader = new BufferedReader(new FileReader(pathToFile))) {
 			String line;
 			while ((line = reader.readLine()) != null) {

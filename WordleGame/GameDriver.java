@@ -40,16 +40,16 @@ public class GameDriver {
         greenLetters = new ArrayList<>();
         m_Controller = controller;
         this.usedGuesses = 0;
-        WordDataTable.updateFromFile("validwordlewords.txt");
         correctWord = WordDataTable.getRandomWord();
+		WordDataTable.updateFromFile("WordlePossibleGuessList.txt");
     }
 	
 	/**
 	 * Getter for targetWord
 	 * @return A string representing the target word
 	 */
-	private String getTargetWord(){ //TODO: Implement method
-		return "";
+	private String getTargetWord(){
+		return correctWord;
 	}
 	
 	/**
@@ -103,7 +103,7 @@ public class GameDriver {
 			WordDataTable.letterGuessCounts.put(word.charAt(i),
 					WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
-		Scanner scanner = new Scanner(new File("userStats.txt"));
+		Scanner scanner = new Scanner(new File("Resources/userStats.txt"));
 		String prevLetters = "";
 		String prevWords = "";
 		if(scanner.hasNext()){
@@ -111,7 +111,7 @@ public class GameDriver {
 			System.out.println(prevLetters);
 			prevWords = scanner.nextLine();
 		}
-		FileWriter file = new FileWriter("userStats.txt");
+		FileWriter file = new FileWriter("Resources/userStats.txt");
 		for (int i = 0; i < word.length(); i++) {
 			file.write(word.charAt(i)+ ", ");
 		}
