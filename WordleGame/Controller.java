@@ -18,7 +18,6 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.net.URL;
 import java.util.*;
 
@@ -268,7 +267,7 @@ public class Controller implements Initializable{
 		userCommonLetters.setDisable(true);
 		ArrayList<Character> letters = new ArrayList<>();
 		ArrayList<String> words = new ArrayList<>();
-		Scanner scanner = new Scanner(new File("userStats.txt"));
+		Scanner scanner = new Scanner(new File("Resources/userStats.txt"));
 		String[] fileChars;
 		String[] fileStr;
 		if(scanner.hasNext()){
