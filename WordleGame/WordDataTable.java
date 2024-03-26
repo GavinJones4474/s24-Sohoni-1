@@ -19,7 +19,7 @@ public class WordDataTable {
 	public static HashMap<String, Integer> wordGuessCounts = new HashMap<>(); // Tracks the number of guesses
 	// for
 	// each word.
-	public static Integer wordLength = 5;
+	public static Integer wordLength;
 	public static ArrayList<String> words = new ArrayList<>();
 	
 	public WordDataTable() {
@@ -49,6 +49,9 @@ public class WordDataTable {
 			String line;
 			while ((line = reader.readLine()) != null) {
 				line = line.trim();
+				if (wordLength == null) {
+					wordLength = line.length();
+				}
 				if (!line.isEmpty()) {
 					words.add(line);
 				}
