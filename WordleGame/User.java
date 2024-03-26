@@ -62,6 +62,14 @@ public class User {
 		else guessedWords.put(guess, 1);
 	}
 
+    /**
+     * Calculates the average amount of guesses it takes a user to guess the word
+     * @return - average amount of guesses to guess the word
+     */
+    public double getAverageGuesses(){
+        return (double) guessCount/gameCount;
+    }
+
 	public void saveData() throws FileNotFoundException {
 		PrintWriter out = new PrintWriter(System.getProperty("user.dir") + "/Resources/UserData/"+username+".txt");
 		out.println(password);

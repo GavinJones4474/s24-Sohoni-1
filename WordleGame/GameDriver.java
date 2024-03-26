@@ -10,6 +10,12 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Scanner;
@@ -26,6 +32,7 @@ public class GameDriver {
     private ArrayList<Character> guessedLetters;
     private ArrayList<String> guessedWords;
     private ArrayList<Character> greenLetters;
+	private String wordsFile;
     public static int MAX_GUESSES = 6;
     private int usedGuesses;
     public Controller m_Controller;
@@ -38,7 +45,7 @@ public class GameDriver {
 	 * Constructor which instantiates all the back-end computation and storage classes
 	 * @param controller the Controller connected to this GameDriver
 	 */
-	public GameDriver(Controller controller) throws IOException {
+    public GameDriver(Controller controller) throws IOException{
         guessedWords = new ArrayList<>();
         guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
@@ -212,13 +219,27 @@ public class GameDriver {
 	public void playAsGuest() {
 		activeUser = m_UserDataTable.getGuestUser();
 	}
-	
+
 	/**
 	 * Basic getter for usedGuesses
 	 * @return an int representing the number of accepted guesses
 	 */
 	public int getUsedGuesses() {
 		return usedGuesses;
+	}
+
+	public String getCorrectWord() {
+		return correctWord;
+	}
+
+	public void setWordsFile(String newFile){
+		this.wordsFile = newFile;
+		m_WordDataTable.updateFromFile(newFile);
+		this.correctWord = m_WordDataTable.getRandomWord();
+		//System.out.println(WordDataTable.showWords());
+	}
+	public String getWordsFile(){
+		return wordsFile;
 	}
 
 	/**
