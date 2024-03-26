@@ -36,6 +36,7 @@ public class Controller implements Initializable{
 	private ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	private int letterIndex = 0;
 	public GameDriver m_GameDriver;
+	public WordDataTable m_WordDataTable;
 	private LoginPage m_LoginPage;
 	// fx-id variables for gameplay
 	private TextField[][] textFields = new TextField[6][5];
@@ -67,7 +68,8 @@ public class Controller implements Initializable{
 	public Controller() throws IOException {
 		// Start initialization chain
 		m_GameDriver = new GameDriver(this);
-        textFields = new TextField[6][WordDataTable.wordLength];
+		m_WordDataTable = m_GameDriver.m_WordDataTable;
+        textFields = new TextField[6][m_WordDataTable.wordLength];
         // Prepare login page
 		FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("LoginPage.fxml"));
 		Scene loginScene = new Scene(loginLoader.load());
@@ -207,7 +209,7 @@ public class Controller implements Initializable{
 	@Override
 	public void initialize(URL location, ResourceBundle resources) {
 		for (int i = 0; i < 6; i++) {
-			for (int j = 0; j < WordDataTable.wordLength; j++) {
+			for (int j = 0; j < m_WordDataTable.wordLength; j++) {
 				final int row = i;
 				final int col = j;
 				textFields[i][j] = new TextField();
@@ -338,7 +340,7 @@ public class Controller implements Initializable{
 	 */
 	private void updateFocus() {
 		int currentGuessRow = m_GameDriver.getUsedGuesses();
-		if (letterIndex < WordDataTable.wordLength) {
+		if (letterIndex < m_WordDataTable.wordLength) {
 			textFields[currentGuessRow][letterIndex].requestFocus();
 		}
 	}
@@ -358,7 +360,7 @@ public class Controller implements Initializable{
 		int currentGuessRow = m_GameDriver.getUsedGuesses();
 		if (!letter.equals("BACKSPACE")) {
 			// Ensure we don't exceed the word length
-			if (letterIndex < WordDataTable.wordLength) {
+			if (letterIndex < m_WordDataTable.wordLength) {
 				textFields[currentGuessRow][letterIndex].setText(letter);
 				letterIndex++;
 			}
