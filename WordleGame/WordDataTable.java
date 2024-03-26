@@ -32,6 +32,7 @@ public class WordDataTable {
 	public static String getRandomWord() {
 		String correctWord = words.get((int) (Math.random() * words.size()));
 		System.out.println(correctWord);
+		wordLength = correctWord.length();
 		return correctWord;
 	}
 	
@@ -44,6 +45,7 @@ public class WordDataTable {
 		// If the file is in the same package as the WordDataTable class, you could also use
 		// `WordDataTable.class.getProtectionDomain().getCodeSource().getLocation().getPath()`
 		// to get the path to the compiled .class files and then append the file name to it.
+		words.clear();
 		String pathToFile = System.getProperty("user.dir") + "/Resources/" + fileName;
 		try (BufferedReader reader = new BufferedReader(new FileReader(pathToFile))) {
 			String line;
@@ -53,7 +55,7 @@ public class WordDataTable {
 					wordLength = line.length();
 				}
 				if (!line.isEmpty()) {
-					words.add(line);
+					words.add(line.toLowerCase());
 				}
 			}
 		} catch (IOException e) {
@@ -65,5 +67,9 @@ public class WordDataTable {
 	
 	public boolean contains(String word) {
 		return words.contains(word);
+	}
+
+	public ArrayList<String> showWords() {
+		return words;
 	}
 }
