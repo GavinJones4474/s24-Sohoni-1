@@ -12,6 +12,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
@@ -32,6 +33,7 @@ public class Controller implements Initializable{
 
 	// internal variables
 	private char[][] inputLetters;
+	private ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	private int letterIndex = 0;
 	public GameDriver m_GameDriver;
 	private LoginPage m_LoginPage;
@@ -54,6 +56,9 @@ public class Controller implements Initializable{
 	private ScrollPane scrollPaneWords;
 	@FXML
 	private Button backButton;
+	@FXML
+	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
+	
 
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
@@ -62,7 +67,8 @@ public class Controller implements Initializable{
 	public Controller() throws IOException {
 		// Start initialization chain
 		m_GameDriver = new GameDriver(this);
-		// Prepare login page
+        textFields = new TextField[6][WordDataTable.wordLength];
+        // Prepare login page
 		FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("LoginPage.fxml"));
 		Scene loginScene = new Scene(loginLoader.load());
 		m_LoginPage = loginLoader.getController();
@@ -73,26 +79,16 @@ public class Controller implements Initializable{
 		loginStage.showAndWait(); //ensure gameplay stage does not display until the login process is complete
 	}
 
-	/**
-	 * FXML method which adds a letter to the internal array
-	 * (Does nothing if the input character is not a normal letter)
-	 * @param letter the letter to be added to the array
-	 */
-	@FXML
-	public void addLetter(char letter){
-		if (m_GameDriver.getUsedGuesses()<GameDriver.MAX_GUESSES && letterIndex<inputLetters[0].length) {
-			if (letter>96 && letter<123) letter = (char) (letter-32);
-			if (letter>64 && letter<91) inputLetters[m_GameDriver.getUsedGuesses()][letterIndex++] = letter;
-		}
-	}
+
 
 	/**
 	 * FXML method which removes the last input character from the internal array
 	 */
 	@FXML
 	public void removeLetter() {
-		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES) {
-			inputLetters[m_GameDriver.getUsedGuesses()][--letterIndex] = '\0';
+		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES && letterIndex > 0) {
+			textFields[m_GameDriver.getUsedGuesses()][--letterIndex].setText("");
+			updateFocus();
 		}
 	}
 
@@ -117,6 +113,7 @@ public class Controller implements Initializable{
 					textFields[currentGuessRow + 1][0].requestFocus();
 				}
 			}
+			letterIndex = 0;
 		} else {
 			//TODO: Flash active row red when a bad guess is submitted
 		}
@@ -140,13 +137,66 @@ public class Controller implements Initializable{
 		textFields[usedGuesses][hintIndex].setText(String.valueOf(c));
 		hintButton.setDisable(true);
 	}
-
+	
+	/**
+	 * Used by GameDriver to tell the display what color to make a keyboard button
+	 * @param letter the letter of the button to be updated
+	 * @param colorStyle the color to make the button
+	 */
+	public void updateKeyboardButtonStyle(String letter, String colorStyle) {
+		for (Button button : keyBoardButtons) {
+			if (button.getText().equalsIgnoreCase(letter)) {
+				String currentStyle = button.getStyle();
+				boolean updateNeeded = false;
+				
+				if (colorStyle.contains("green")) {
+					// Always update if the new color is green
+					updateNeeded = true;
+				} else if (colorStyle.contains("#DAA520") && !currentStyle.contains("green")) {
+					// Update to yellow only if the current color is not green
+					updateNeeded = true;
+				} else if (colorStyle.contains("grey") && currentStyle.isEmpty()) {
+					// Update to grey only if there's no current style (initial state)
+					updateNeeded = true;
+				}
+				
+				if (updateNeeded) {
+					button.setStyle(colorStyle);
+					break; // Stop once the correct button is found and updated
+				}
+			}
+		}
+	}
+	
+	
+	
 	/**
 	 * Used by GameDriver to tell the display what colors to make each letter in a submitted guess
 	 * @param colors a string of the same length as the target word, with each character representing the color of a letter cell
 	 */
-	public void setNextRowColors(String colors) {
-
+	public void setRowColors(String colors) {
+		for (int col = 0; col < textFields[m_GameDriver.getUsedGuesses()].length; col++) {
+			if (colors.charAt(col) == '+') {
+				textFields[m_GameDriver.getUsedGuesses()-1][col].setStyle("-fx-background-color: " +
+						"green; -fx-border-color: grey; -fx-text-fill: white");
+				updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses()-1][col].getText(), "-fx-background-color: " +
+						"green; " +
+						"-fx-border-color: grey; -fx-text-fill: white");
+			} else if (colors.charAt(col) == '-') {
+				textFields[m_GameDriver.getUsedGuesses()-1][col].setStyle("-fx-background-color: " +
+						"#DAA520; -fx-border-color: grey; -fx-text-fill: white");
+				updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses()-1][col].getText(), "-fx-background-color: " +
+						"#DAA520; " +
+						"-fx-border-color: grey; -fx-text-fill: white");
+				
+			} else {
+				textFields[m_GameDriver.getUsedGuesses()-1][col].setStyle("-fx-background-color: " +
+						"grey; -fx-border-color: grey; -fx-text-fill: white");
+				updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses()-1][col].getText(), "-fx-background-color: " +
+						"grey; " +
+						"-fx-border-color: grey; -fx-text-fill: white");
+			}
+		}
 	}
 
 	/**
@@ -157,10 +207,20 @@ public class Controller implements Initializable{
 	@Override
 	public void initialize(URL location, ResourceBundle resources) {
 		for (int i = 0; i < 6; i++) {
-			for (int j = 0; j < 5; j++) {
+			for (int j = 0; j < WordDataTable.wordLength; j++) {
 				final int row = i;
 				final int col = j;
 				textFields[i][j] = new TextField();
+				textFields[i][j].setMouseTransparent(true);
+				int finalI = i;
+				int finalJ = j;
+				textFields[i][j].setOnMouseClicked(event -> {
+					// Optionally, set focus to the TextField only if it's the next one in line to be filled based on letterIndex
+					// This line is optional and can be tailored based on how strict you want the input focus rules to be
+					if (finalJ == letterIndex && finalI == m_GameDriver.getUsedGuesses()) {
+						textFields[finalI][finalJ].requestFocus();
+					}
+				});
 				gridPane.add(textFields[i][j], j, i);
 				textFields[i][j].setPrefHeight(45.833);
 				textFields[i][j].setPrefWidth(45.833);
@@ -177,7 +237,7 @@ public class Controller implements Initializable{
 				});
 				
 				// Set the onKeyPressed event handler for each TextField
-				textFields[i][j].setOnKeyPressed(event -> {
+				textFields[i][j].setOnKeyReleased(event -> {
 					if (event.getCode() == KeyCode.ENTER) {
 						try {
 							handleEnterPress(event);
@@ -192,23 +252,20 @@ public class Controller implements Initializable{
 
 				//Moves to next text field after a letter is entered
 				textFields[i][j].setOnKeyReleased(event -> {
-					if (event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE) {
-						if (col > 0) {
-							textFields[row][col - 1].requestFocus();
-							textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
-						} else {
-							textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
+					if (event.getCode() == KeyCode.BACK_SPACE || event.getCode() == KeyCode.DELETE) {
+						inputLetter("BACKSPACE");
+					} else if (event.getCode().isLetterKey()) {
+						inputLetter(event.getText().toUpperCase());
+					} else if (event.getCode() == KeyCode.ENTER) {
+						try {
+							submitGuess();
+						} catch (IOException e) {
+							throw new RuntimeException(e);
 						}
-					} else if (col < 4 && !textFields[row][col].getText().isEmpty()) {
-						textFields[row][col + 1].requestFocus();
-						textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
-					} else if (col == 4 && !textFields[row][col].getText().isEmpty()) {
-						textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
-					} else {
-						textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
 					}
 				});
-
+				
+				
 				//Only allows letters to be types in the textFields/All uppercase
 				textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
 					textFields[row][col].setText(newValue.toUpperCase());
@@ -218,7 +275,100 @@ public class Controller implements Initializable{
 				});
 			}
 		}
-
+		
+		String[] topRowKeys = "QWERTYUIOP".split("");
+		String[] homeRowKeys = "ASDFGHJKL".split("");
+		String[] bottomRowKeys = "ZXCVBNM".split("");
+		
+		// Adding backspace key
+		Button deleteButton = new Button("Delete");
+		deleteButton.setPrefSize(60, 40);
+		deleteButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+		deleteButton.setFont(Font.font(16));
+		deleteButton.setOnAction(event -> {
+			removeLetter();
+		});
+		bottomRowHBox.getChildren().add(deleteButton);
+		
+		createKeyboardRow(topRowHBox, topRowKeys);
+		createKeyboardRow(homeRowHBox, homeRowKeys);
+		createKeyboardRow(bottomRowHBox, bottomRowKeys);
+		
+		// Adding enter key
+		Button enterButton = new Button("Enter");
+		enterButton.setPrefSize(60, 40);
+		enterButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+		enterButton.setFont(Font.font(16));
+		enterButton.setOnAction(event -> {
+			try {
+				submitGuess();
+			} catch (IOException e) {
+				throw new RuntimeException(e);
+			}
+		});
+		bottomRowHBox.getChildren().add(enterButton);
+		
+	}
+	
+	/**
+	 * Creates a row of buttons for the keyboard
+	 * @param hbox the HBox to add the buttons to
+	 * @param keys the keys to add to the row
+	 */
+	private void createKeyboardRow(HBox hbox, String[] keys) {
+		for (String key : keys) {
+			Button button = new Button(key);
+			button.setPrefSize(40, 40);
+			button.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+			button.setFont(Font.font(16));
+			button.setOnAction(event -> {
+				inputLetter(button.getText()); // Use the centralized input method
+			});
+			hbox.getChildren().add(button);
+			keyBoardButtons.add(button);
+		}
+	}
+	
+	/**
+	 * Updates the focus based on the current game state, specifically the row and letter index within that row.
+	 * This method ensures that the focus is always set to the next expected input field, allowing for a smooth
+	 * gameplay experience. If the current letter index is within the bounds of the word length, it requests focus
+	 * on the next text field. This method is typically called after each letter input or removal to maintain the
+	 * correct focus state.
+	 */
+	private void updateFocus() {
+		int currentGuessRow = m_GameDriver.getUsedGuesses();
+		if (letterIndex < WordDataTable.wordLength) {
+			textFields[currentGuessRow][letterIndex].requestFocus();
+		}
+	}
+	
+	/**
+	 * Handles the input of a letter or the action of a backspace from either the on-screen or physical keyboard.
+	 * If a letter is input, it is placed in the current guess row and column based on the {@code letterIndex} and
+	 * increments the {@code letterIndex} to move the focus to the next position. If "BACKSPACE" is input, it removes
+	 * the letter at the current position and decrements the {@code letterIndex}. After handling the input, it updates
+	 * the focus to the correct text field.
+	 *
+	 * @param letter The letter to input or the string "BACKSPACE" to indicate the backspace action. The method
+	 *               handles the letter input by updating the text in the current text field and adjusting
+	 *               the {@code letterIndex} accordingly. The focus is then updated to reflect the new state.
+	 */
+	private void inputLetter(String letter) {
+		int currentGuessRow = m_GameDriver.getUsedGuesses();
+		if (!letter.equals("BACKSPACE")) {
+			// Ensure we don't exceed the word length
+			if (letterIndex < WordDataTable.wordLength) {
+				textFields[currentGuessRow][letterIndex].setText(letter);
+				letterIndex++;
+			}
+		} else {
+			// Handle backspace functionality
+			if (letterIndex > 0) {
+				textFields[currentGuessRow][--letterIndex].setText("");
+			}
+		}
+		updateFocus();
 	}
 
 	/**

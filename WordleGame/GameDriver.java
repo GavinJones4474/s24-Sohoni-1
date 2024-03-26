@@ -86,7 +86,7 @@ public class GameDriver {
 				if (checkWordIsAnswer(word)) {
 					showWinScreen();
 				} else {
-					m_Controller.setNextRowColors(determineWordColors(word));
+					m_Controller.setRowColors(determineWordColors(word));
 				}
 				return true;
 			} else {
