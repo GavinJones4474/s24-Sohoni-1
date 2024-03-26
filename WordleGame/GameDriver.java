@@ -7,6 +7,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -28,20 +29,25 @@ public class GameDriver {
     public static int MAX_GUESSES = 6;
     private int usedGuesses;
     public Controller m_Controller;
+	public WordDataTable m_WordDataTable;
+	public UserDataTable m_UserDataTable;
+	public User activeUser;
     private boolean hintUsed = false;
 
 	/**
 	 * Constructor which instantiates all the back-end computation and storage classes
 	 * @param controller the Controller connected to this GameDriver
 	 */
-	public GameDriver(Controller controller){
+	public GameDriver(Controller controller) throws IOException {
         guessedWords = new ArrayList<>();
         guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
         m_Controller = controller;
+		m_WordDataTable = new WordDataTable();
         this.usedGuesses = 0;
-        correctWord = WordDataTable.getRandomWord();
-		WordDataTable.updateFromFile("WordlePossibleGuessList.txt");
+        correctWord = m_WordDataTable.getRandomWord();
+		m_UserDataTable = new UserDataTable();
+		activeUser = m_UserDataTable.getGuestUser();
     }
 	
 	/**
@@ -66,15 +72,17 @@ public class GameDriver {
 	 */
 	public Boolean guessWord(String word) throws IOException {
 		word = word.toLowerCase();
-		if (word.length() == WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
+		if (word.length() == m_WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
 			if (checkWordIsValid(word)) {
 				usedGuesses++;
 				guessedWords.add(word);
 				// Update the word guess count, and if the word does not exist, add it to the map.
-				WordDataTable.wordGuessCounts.put(word,
-						WordDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
+				m_WordDataTable.wordGuessCounts.put(word,
+						m_WordDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
 				addGuessedLetters(word);
+				activeUser.addGuess(word, checkWordIsAnswer(word));
 				System.out.println("Word: " + word + " is valid");
+				if (checkWordIsAnswer(word) || usedGuesses >= MAX_GUESSES) activeUser.saveData();
 				if (checkWordIsAnswer(word)) {
 					showWinScreen();
 				} else {
@@ -100,8 +108,8 @@ public class GameDriver {
 		for (int i = 0; i < word.length(); i++) {
 			guessedLetters.add(word.charAt(i));
 			// Update the letter guess count, and if the word does not exist, add it to the map.
-			WordDataTable.letterGuessCounts.put(word.charAt(i),
-					WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
+			m_WordDataTable.letterGuessCounts.put(word.charAt(i),
+					m_WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
 		Scanner scanner = new Scanner(new File("Resources/userStats.txt"));
 		String prevLetters = "";
@@ -145,17 +153,6 @@ public class GameDriver {
 		}
 		return String.copyValueOf(result);
 	}
-	
-	/**
-	 * Adds a new user to the UserDataTable
-	 * @param type the permission level of the created user
-	 * @param username the username for the new user (returns false if this value already exists in the table)
-	 * @param password the password for the new user
-	 * @return a boolean representing whether the user creation process was successful
-	 */
-	public Boolean createUser(String type, String username, String password){ //TODO: Implement method
-		return false;
-	}
 
 	/**
 	 * Selects a letter the user has not yet found and tells the Controller to display it in the correct location
@@ -182,7 +179,7 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	private Boolean checkWordIsValid(String word){
-		return WordDataTable.words.contains(word);
+		return m_WordDataTable.words.contains(word);
 	}
 	
 	/**
@@ -191,25 +188,29 @@ public class GameDriver {
 	 * @param password user account password
 	 * @return a boolean value indicating whether the login process was successful
 	 */
-	public Boolean loginUser(String username, String password){ //TODO: Implement method
-		return false;
+	public boolean loginUser(String username, String password){
+		User temp = m_UserDataTable.getUser(username, password);
+		if (temp != null) activeUser = temp;
+		return temp != null;
 	}
 
 	/**
-	 * creates a new user, then logs in to that new user
-	 * @param username user account name
-	 * @param password user account password
-	 * @return a boolean value indicating whether the account creation process was successful
+	 * Adds a new user to the UserDataTable if no interference is detected, then logs in to that new user
+	 * @param username the username for the new user (returns false if this value already exists in the table)
+	 * @param password the password for the new user
+	 * @return a boolean representing whether the user creation process was successful
 	 */
-	public Boolean createUser(String username, String password){ //TODO: Implement method
-		return false;
+	public boolean createUser(String username, String password){
+		User temp = m_UserDataTable.addUser(username, password);
+		if (temp != null) activeUser = temp;
+		return temp != null;
 	}
 
 	/**
 	 * Tells UserDataTable to swap to the guest profile
 	 */
 	public void playAsGuest() {
-
+		activeUser = m_UserDataTable.getGuestUser();
 	}
 	
 	/**
