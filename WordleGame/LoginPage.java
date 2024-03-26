@@ -113,7 +113,7 @@ public class LoginPage {
      */
     @FXML
     public void CreateNewAccount() {
-        if (m_GameDriver.createUser("user", usernameBox.getText(), passwordBox.getText())){
+        if (m_GameDriver.createUser(usernameBox.getText(), passwordBox.getText())){
             userSet = true;
             stage.close();
         } else {
