@@ -19,7 +19,7 @@ public class WordDataTable {
 	public HashMap<String, Integer> wordGuessCounts = new HashMap<>(); // Tracks the number of guesses
 	// for
 	// each word.
-	public Integer wordLength = 5;
+	public Integer wordLength;
 	public ArrayList<String> words = new ArrayList<>();
 	
 	public WordDataTable() {
@@ -43,10 +43,12 @@ public class WordDataTable {
 		// to get the path to the compiled .class files and then append the file name to it.
 		String pathToFile = System.getProperty("user.dir") + "/Resources/" + fileName;
 		try (BufferedReader reader = new BufferedReader(new FileReader(pathToFile))) {
-			System.out.println(pathToFile);
 			String line;
 			while ((line = reader.readLine()) != null) {
 				line = line.trim();
+				if (wordLength == null) {
+					wordLength = line.length();
+				}
 				if (!line.isEmpty()) {
 					words.add(line);
 				}
