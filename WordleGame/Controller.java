@@ -5,16 +5,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.text.Font;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
@@ -65,6 +63,19 @@ public class Controller implements Initializable {
 	@FXML
 	private Button changeVocab;
 
+	@FXML
+	private Button changeVocabButton;
+
+	@FXML
+	private Button settingsButton;
+
+	@FXML
+	private CheckBox adminCheck;
+
+	@FXML
+	private Button playAgainButton;
+
+	FileChooser fileChooser = new FileChooser();
 
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
@@ -221,45 +232,72 @@ public class Controller implements Initializable {
 	 */
 	@Override
 	public void initialize(URL location, ResourceBundle resources) {
-		changeVocab.setOnAction(event -> changeVocabFile());
-		System.out.println(wordLength);
-		System.out.println(m_GameDriver.getWordsFile());
-		makeGridPane();
+		userCommonLetters.setVisible(false);
+		scrollPaneLetters.setVisible(false);
+		userCommonWords.setVisible(false);
+		scrollPaneWords.setVisible(false);
+		backButton.setVisible(false);
+		for (int i = 0; i < 6; i++) {
+			for (int j = 0; j < m_WordDataTable.wordLength; j++) {
+				final int row = i;
+				final int col = j;
+				textFields[i][j] = new TextField();
+				textFields[i][j].setMouseTransparent(true);
+				int finalI = i;
+				int finalJ = j;
+				textFields[i][j].setOnMouseClicked(event -> {
+					// Optionally, set focus to the TextField only if it's the next one in line to be filled based on letterIndex
+					// This line is optional and can be tailored based on how strict you want the input focus rules to be
+					if (finalJ == letterIndex && finalI == m_GameDriver.getUsedGuesses()) {
+						textFields[finalI][finalJ].requestFocus();
+					}
+				});
+				gridPane.add(textFields[i][j], j, i);
+				textFields[i][j].setPrefHeight(45.833);
+				textFields[i][j].setPrefWidth(45.833);
+				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
+				textFields[i][j].setFont(Font.font(18));
+				textFields[i][j].setAlignment(Pos.CENTER);
+				changeVocab.setOnAction(event -> changeVocabFile());
+				System.out.println(wordLength);
+				System.out.println(m_GameDriver.getWordsFile());
+				makeGridPane();
 
-		String[] topRowKeys = "QWERTYUIOP".split("");
-		String[] homeRowKeys = "ASDFGHJKL".split("");
-		String[] bottomRowKeys = "ZXCVBNM".split("");
+				String[] topRowKeys = "QWERTYUIOP".split("");
+				String[] homeRowKeys = "ASDFGHJKL".split("");
+				String[] bottomRowKeys = "ZXCVBNM".split("");
 
-		// Adding backspace key
-		Button deleteButton = new Button("Delete");
-		deleteButton.setPrefSize(60, 40);
-		deleteButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
-		deleteButton.setFont(Font.font(16));
-		deleteButton.setOnAction(event -> {
-			removeLetter();
-		});
-		bottomRowHBox.getChildren().add(deleteButton);
-		
-		createKeyboardRow(topRowHBox, topRowKeys);
-		createKeyboardRow(homeRowHBox, homeRowKeys);
-		createKeyboardRow(bottomRowHBox, bottomRowKeys);
-		
-		// Adding enter key
-		Button enterButton = new Button("Enter");
-		enterButton.setPrefSize(60, 40);
-		enterButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
-		enterButton.setFont(Font.font(16));
-		enterButton.setOnAction(event -> {
-			try {
-				submitGuess();
-			} catch (IOException e) {
-				throw new RuntimeException(e);
+				// Adding backspace key
+				Button deleteButton = new Button("Delete");
+				deleteButton.setPrefSize(60, 40);
+				deleteButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+				deleteButton.setFont(Font.font(16));
+				deleteButton.setOnAction(event -> {
+					removeLetter();
+				});
+				bottomRowHBox.getChildren().add(deleteButton);
+
+				createKeyboardRow(topRowHBox, topRowKeys);
+				createKeyboardRow(homeRowHBox, homeRowKeys);
+				createKeyboardRow(bottomRowHBox, bottomRowKeys);
+
+				// Adding enter key
+				Button enterButton = new Button("Enter");
+				enterButton.setPrefSize(60, 40);
+				enterButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+				enterButton.setFont(Font.font(16));
+				enterButton.setOnAction(event -> {
+					try {
+						submitGuess();
+					} catch (IOException e) {
+						throw new RuntimeException(e);
+					}
+				});
+				bottomRowHBox.getChildren().add(enterButton);
+
 			}
-		});
-		bottomRowHBox.getChildren().add(enterButton);
-		
+		}
 	}
-	
 	/**
 	 * Creates a row of buttons for the keyboard
 	 * @param hbox the HBox to add the buttons to
@@ -286,7 +324,7 @@ public class Controller implements Initializable {
 	 * on the next text field. This method is typically called after each letter input or removal to maintain the
 	 * correct focus state.
 	 */
-	private void updateFocus() {
+	private void updateFocus(){
 		int currentGuessRow = m_GameDriver.getUsedGuesses();
 		if (letterIndex < m_WordDataTable.wordLength) {
 			textFields[currentGuessRow][letterIndex].requestFocus();
@@ -333,6 +371,26 @@ public class Controller implements Initializable {
 		}
 	}
 
+	/**
+	 * Swaps back to the game view from the stats page
+	 */
+	@FXML
+	public void backButton(){
+		userCommonLetters.setText("");
+		userCommonWords.setText("");
+		gridPane.setVisible(true);
+		hintButton.setVisible(true);
+		statsButton.setVisible(true);
+		userCommonLetters.setVisible(false);
+		scrollPaneLetters.setVisible(false);
+		userCommonWords.setVisible(false);
+		scrollPaneWords.setVisible(false);
+		backButton.setVisible(false);
+		changeVocabButton.setVisible(false);
+		playAgainButton.setVisible(true);
+		adminCheck.setVisible(true);
+		settingsButton.setVisible(adminCheck.isSelected());
+	}
 	private void makeGridPane() {
 		gridPane.setPrefHeight(326);
 		gridPane.setPrefWidth(270 + ((7 - 5) * 46));
@@ -462,23 +520,42 @@ public class Controller implements Initializable {
 		return m_WordDataTable.wordLength;
 	}
 
-		/**
-		 * Swaps back to the game view from the stats page
-		 */
-		@FXML
-		public void backButton () {
-			userCommonLetters.setText("");
-			userCommonWords.setText("");
-			gridPane.setVisible(true);
-			hintButton.setVisible(true);
-			statsButton.setVisible(true);
-			userCommonLetters.setVisible(false);
-			scrollPaneLetters.setVisible(false);
-			userCommonWords.setVisible(false);
-			scrollPaneWords.setVisible(false);
-			backButton.setVisible(false);
-		}
 
+	@FXML
+	public void adminView(){
+		settingsButton.setVisible(!settingsButton.isVisible());
+	}
+
+	@FXML
+	public void changeVocab(){
+		fileChooser.setTitle("Open Resource File");
+		File file = fileChooser.showOpenDialog(null);
+		String temp = file.getPath();
+		//String[] sp = temp.split("\\");
+//		System.out.println(sp[sp.length-1]);
+		m_WordDataTable.updateFromFile(temp);
+//		System.out.println(file.toPath());
+
+	}
+
+	@FXML
+	public void settings(){
+		adminCheck.setVisible(false);
+		changeVocabButton.setVisible(true);
+		settingsButton.setVisible(false);
+		gridPane.setVisible(false);
+		hintButton.setVisible(false);
+		statsButton.setVisible(false);
+		backButton.setVisible(true);
+		playAgainButton.setVisible(false);
+	}
+
+	@FXML
+	public void playAgain(){
+		gridPane.getChildren().clear();
+		initialize(null,null);
+		m_GameDriver.reset();
+	}
 		/**
 		 * Assembles the stats page information, then takes away the game view and pulls up the stats page
 		 * @throws FileNotFoundException occurs if there is an error while parsing the stat storage file
