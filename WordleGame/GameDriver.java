@@ -52,11 +52,19 @@ public class GameDriver {
         m_Controller = controller;
 		m_WordDataTable = new WordDataTable();
         this.usedGuesses = 0;
+        m_WordDataTable.updateFromFile(System.getProperty("user.dir") + "/Resources/WordlePossibleGuessList.txt");
         correctWord = m_WordDataTable.getRandomWord();
 		m_UserDataTable = new UserDataTable();
 		activeUser = m_UserDataTable.getGuestUser();
     }
-	
+
+	public void reset(){
+		guessedWords = new ArrayList<>();
+		guessedLetters = new ArrayList<>();
+		greenLetters = new ArrayList<>();
+		correctWord = m_WordDataTable.getRandomWord();
+	}
+
 	/**
 	 * Getter for targetWord
 	 * @return A string representing the target word
@@ -91,6 +99,9 @@ public class GameDriver {
 				System.out.println("Word: " + word + " is valid");
 				if (checkWordIsAnswer(word) || usedGuesses >= MAX_GUESSES) activeUser.saveData();
 				if (checkWordIsAnswer(word)) {
+					for (int i = 0; i < word.length(); i++) {
+						greenLetters.add(word.charAt(i));
+					}
 					showWinScreen();
 				} else {
 					m_Controller.setRowColors(determineWordColors(word));
@@ -146,6 +157,7 @@ public class GameDriver {
 		char[] wordArray = word.toCharArray();
 		for (int i=0; i<word.length(); ++i){
 			if (target[i]==wordArray[i]) {
+				greenLetters.add(wordArray[i]);
 				wordArray[i] = '_';
 				target[i] = '_';
 				result[i] = '+';
@@ -263,4 +275,7 @@ public class GameDriver {
 		winScreen.show();
 	}
 
+	public void setCorrectWord(String word){
+		correctWord = word;
+	}
 }
