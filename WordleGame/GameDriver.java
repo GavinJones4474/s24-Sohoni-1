@@ -52,7 +52,8 @@ public class GameDriver {
         m_Controller = controller;
 		m_WordDataTable = new WordDataTable();
         this.usedGuesses = 0;
-        m_WordDataTable.updateFromFile(System.getProperty("user.dir") + "/Resources/WordlePossibleGuessList.txt");
+		this.wordsFile = System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt";
+        m_WordDataTable.updateFromFile(wordsFile);
         correctWord = m_WordDataTable.getRandomWord();
 		m_UserDataTable = new UserDataTable();
 		activeUser = m_UserDataTable.getGuestUser();

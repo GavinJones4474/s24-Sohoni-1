@@ -201,7 +201,7 @@ public class Controller implements Initializable {
 	 * @param colors a string of the same length as the target word, with each character representing the color of a letter cell
 	 */
 	public void setRowColors(String colors) {
-		for (int col = 0; col < textFields[m_GameDriver.getUsedGuesses()].length; col++) {
+		for (int col = 0; col < m_GameDriver.getCorrectWord().length(); col++) {
 			if (colors.charAt(col) == '+') {
 				textFields[m_GameDriver.getUsedGuesses() - 1][col].setStyle("-fx-background-color: " +
 						"green; -fx-border-color: grey; -fx-text-fill: white");
@@ -237,66 +237,41 @@ public class Controller implements Initializable {
 		userCommonWords.setVisible(false);
 		scrollPaneWords.setVisible(false);
 		backButton.setVisible(false);
-		for (int i = 0; i < 6; i++) {
-			for (int j = 0; j < m_WordDataTable.wordLength; j++) {
-				final int row = i;
-				final int col = j;
-				textFields[i][j] = new TextField();
-				textFields[i][j].setMouseTransparent(true);
-				int finalI = i;
-				int finalJ = j;
-				textFields[i][j].setOnMouseClicked(event -> {
-					// Optionally, set focus to the TextField only if it's the next one in line to be filled based on letterIndex
-					// This line is optional and can be tailored based on how strict you want the input focus rules to be
-					if (finalJ == letterIndex && finalI == m_GameDriver.getUsedGuesses()) {
-						textFields[finalI][finalJ].requestFocus();
-					}
-				});
-				gridPane.add(textFields[i][j], j, i);
-				textFields[i][j].setPrefHeight(45.833);
-				textFields[i][j].setPrefWidth(45.833);
-				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
-				textFields[i][j].setFont(Font.font(18));
-				textFields[i][j].setAlignment(Pos.CENTER);
-				changeVocab.setOnAction(event -> changeVocabFile());
-				System.out.println(wordLength);
-				System.out.println(m_GameDriver.getWordsFile());
-				makeGridPane();
-
-				String[] topRowKeys = "QWERTYUIOP".split("");
-				String[] homeRowKeys = "ASDFGHJKL".split("");
-				String[] bottomRowKeys = "ZXCVBNM".split("");
-
-				// Adding backspace key
-				Button deleteButton = new Button("Delete");
-				deleteButton.setPrefSize(60, 40);
-				deleteButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
-				deleteButton.setFont(Font.font(16));
-				deleteButton.setOnAction(event -> {
-					removeLetter();
-				});
-				bottomRowHBox.getChildren().add(deleteButton);
-
-				createKeyboardRow(topRowHBox, topRowKeys);
-				createKeyboardRow(homeRowHBox, homeRowKeys);
-				createKeyboardRow(bottomRowHBox, bottomRowKeys);
-
-				// Adding enter key
-				Button enterButton = new Button("Enter");
-				enterButton.setPrefSize(60, 40);
-				enterButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
-				enterButton.setFont(Font.font(16));
-				enterButton.setOnAction(event -> {
-					try {
-						submitGuess();
-					} catch (IOException e) {
-						throw new RuntimeException(e);
-					}
-				});
-				bottomRowHBox.getChildren().add(enterButton);
-
+		makeGridPane();
+		
+		//Making the keyboard below
+		
+		String[] topRowKeys = "QWERTYUIOP".split("");
+		String[] homeRowKeys = "ASDFGHJKL".split("");
+		String[] bottomRowKeys = "ZXCVBNM".split("");
+		
+		// Adding backspace key
+		Button deleteButton = new Button("Delete");
+		deleteButton.setPrefSize(60, 40);
+		deleteButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+		deleteButton.setFont(Font.font(16));
+		deleteButton.setOnAction(event -> {
+			removeLetter();
+		});
+		bottomRowHBox.getChildren().add(deleteButton);
+		
+		createKeyboardRow(topRowHBox, topRowKeys);
+		createKeyboardRow(homeRowHBox, homeRowKeys);
+		createKeyboardRow(bottomRowHBox, bottomRowKeys);
+		
+		// Adding enter key
+		Button enterButton = new Button("Enter");
+		enterButton.setPrefSize(60, 40);
+		enterButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+		enterButton.setFont(Font.font(16));
+		enterButton.setOnAction(event -> {
+			try {
+				submitGuess();
+			} catch (IOException e) {
+				throw new RuntimeException(e);
 			}
-		}
+		});
+		bottomRowHBox.getChildren().add(enterButton);
 	}
 	/**
 	 * Creates a row of buttons for the keyboard
@@ -419,9 +394,9 @@ public class Controller implements Initializable {
 		}
 	}
 
-	public void changeVocabFile() {
-		if (m_GameDriver.getWordsFile().equals("WordlePossibleAnswerList.txt")) {
-			m_GameDriver.setWordsFile("common7letterwords.txt");
+	public void changeWordLength() {
+		if (m_GameDriver.getWordsFile().equals(System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt")) {
+			m_GameDriver.setWordsFile(System.getProperty("user.dir") + "/Resources/common7letterwords.txt");
 			wordLength = 7;
 			TextField[][] newTextFields = new TextField[6][wordLength];
 			for (int x = 0; x < textFields.length; x++) {
@@ -447,7 +422,7 @@ public class Controller implements Initializable {
 			//int numCols = gridPane.getColumnConstraints().size();
 			//System.out.println("Number of columns: " + numCols);
 		} else {
-			m_GameDriver.setWordsFile("WordlePossibleAnswerList.txt");
+			m_GameDriver.setWordsFile(System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt");
 			wordLength = 5;
 			for (int j = 0; j < 6; j++) {
 				for (int i = 6; i > wordLength - 1; i--) {
@@ -458,6 +433,7 @@ public class Controller implements Initializable {
 		System.out.println(m_GameDriver.getWordsFile());
 		textFields[0][0].requestFocus();
 	}
+	
 
 	private void addTextFields(int i, int j, TextField[][] textFields) {
 		final int row = i;
@@ -552,8 +528,12 @@ public class Controller implements Initializable {
 
 	@FXML
 	public void playAgain(){
-		gridPane.getChildren().clear();
-		initialize(null,null);
+		for (int i = 0; i < 6; i++) {
+			for (int j = 0; j < textFields[i].length; j++) {
+				textFields[i][j].setText("");
+			}
+		}
+		
 		m_GameDriver.reset();
 	}
 		/**
