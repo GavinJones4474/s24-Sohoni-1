@@ -54,7 +54,7 @@ public class WordDataTable {
 						wordLength = line.length();
 					}
 					if (!line.isEmpty() && !line.contains(" ")) {
-						words.add(line);
+						words.add(line.toLowerCase());
 					} else {
 						throw new Exception("Bad file type");
 					}
