@@ -50,7 +50,7 @@ public class GameDriver {
         guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
         m_Controller = controller;
-		m_WordDataTable = new WordDataTable();
+		m_WordDataTable = new WordDataTable(controller);
         this.usedGuesses = 0;
 		this.wordsFile = System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt";
         m_WordDataTable.updateFromFile(wordsFile);
@@ -65,7 +65,6 @@ public class GameDriver {
 		greenLetters = new ArrayList<>();
 		correctWord = m_WordDataTable.getRandomWord();
 		usedGuesses = 0;
-		System.out.println(correctWord);
 	}
 
 	/**

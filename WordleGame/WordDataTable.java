@@ -21,9 +21,10 @@ public class WordDataTable {
 	// each word.
 	public Integer wordLength;
 	public ArrayList<String> words;
+	private Controller controller;
 
-	public WordDataTable() {
-		updateFromFile(System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt");
+	public WordDataTable(Controller controller) {
+		this.controller = controller;
 	}
 
 	public String getRandomWord() {
@@ -59,17 +60,19 @@ public class WordDataTable {
 						throw new Exception("Bad file type");
 					}
 				}
+				if (wordLength == 7) {
+					controller.changeTo7();
+				} else {
+					controller.changeTo5();
+				}
 			} catch (IOException e) {
 				System.err.println("Error reading from file: " + e.getMessage());
 				e.printStackTrace();
 			} catch (Exception e) {
-				System.out.println("Bad file type");
-				updateFromFile(System.getProperty("user.dir") + "/WordleGame/validwordlewords.txt");
+				//System.out.println("Bad file type");
+				System.out.println(e.getMessage());
+				updateFromFile(System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt");
 			}
-		}
-
-		public boolean contains (String word){
-			return words.contains(word);
 		}
 
 		public ArrayList<String> showWords () {
