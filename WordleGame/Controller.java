@@ -16,6 +16,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -38,6 +39,7 @@ public class Controller implements Initializable {
 	public GameDriver m_GameDriver;
 	private TextField[][] textFields;
 	public WordDataTable m_WordDataTable;
+	public boolean inititalized = false;
 	private LoginPage m_LoginPage;
 	// fx-id variables for gameplay
 	@FXML
@@ -96,6 +98,7 @@ public class Controller implements Initializable {
 		m_LoginPage.setM_GameDriver(m_GameDriver);
 		m_LoginPage.setStage(loginStage);
 		loginStage.showAndWait(); //ensure gameplay stage does not display until the login process is complete
+		inititalized = true;
 	}
 
 
@@ -238,7 +241,6 @@ public class Controller implements Initializable {
 		scrollPaneWords.setVisible(false);
 		backButton.setVisible(false);
 		makeGridPane();
-		
 		//Making the keyboard below
 		
 		String[] topRowKeys = "QWERTYUIOP".split("");
@@ -491,6 +493,10 @@ public class Controller implements Initializable {
 				textFields[row][col].setText(oldValue);
 			}
 		});
+		if (i != 0) {
+			textFields[i][j].setMouseTransparent(true);
+			textFields[i][j].setFocusTraversable(false);
+		}
 	}
 
 	public int getWordLength() {
@@ -505,12 +511,14 @@ public class Controller implements Initializable {
 
 	@FXML
 	public void changeVocab(){
+
 		fileChooser.setTitle("Open Resource File");
 		File file = fileChooser.showOpenDialog(null);
-		String temp = file.getPath();
-		//String[] sp = temp.split("\\");
-//		System.out.println(sp[sp.length-1]);
-		m_WordDataTable.updateFromFile(temp);
+		if (file != null) {
+			String temp = file.getPath();
+			System.out.println(file);
+			m_WordDataTable.updateFromFile(temp);
+		}
 //		System.out.println(file.toPath());
 
 	}
@@ -628,5 +636,42 @@ public class Controller implements Initializable {
 			}
 			userCommonLetters.setText(str);
 			userCommonWords.setText(str1);
+		}
+
+		public void changeTo5() {
+			if (inititalized) {
+				wordLength = 5;
+				for (int j = 0; j < 6; j++) {
+					for (int i = 6; i > wordLength - 1; i--) {
+						textFields[j][i].setVisible(false);
+					}
+				}
+			}
+		}
+		public void changeTo7() {
+			if (inititalized) {
+				wordLength = 7;
+				TextField[][] newTextFields = new TextField[6][wordLength];
+				for (int x = 0; x < textFields.length; x++) {
+					System.arraycopy(textFields[x], 0, newTextFields[x], 0, textFields[x].length);
+				}
+				gridPane.setPrefWidth(270 + ((wordLength - 5) * 46));
+				if (newTextFields[0][6] == null) {
+					for (int i = 5; i < wordLength; i++) {
+						ColumnConstraints columnConstraints = new ColumnConstraints();
+						columnConstraints.setPrefWidth(100);
+						gridPane.getColumnConstraints().add(columnConstraints);
+					}
+				}
+				for (int i = 0; i < 6; i++) {
+					for (int j = 5; j < wordLength; j++) {
+						if (newTextFields[i][j] == null) {
+							addTextFields(i, j, newTextFields);
+						} else {
+							newTextFields[i][j].setVisible(true);
+						}
+					}
+				}
+			}
 		}
 }
