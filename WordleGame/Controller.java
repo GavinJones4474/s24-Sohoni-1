@@ -182,7 +182,7 @@ public class Controller implements Initializable {
 				} else if (colorStyle.contains("#DAA520") && !currentStyle.contains("green")) {
 					// Update to yellow only if the current color is not green
 					updateNeeded = true;
-				} else if (colorStyle.contains("grey") && currentStyle.isEmpty()) {
+				} else if (colorStyle.contains("grey")) {
 					// Update to grey only if there's no current style (initial state)
 					updateNeeded = true;
 				}
@@ -247,8 +247,8 @@ public class Controller implements Initializable {
 		
 		// Adding backspace key
 		Button deleteButton = new Button("Delete");
-		deleteButton.setPrefSize(60, 40);
-		deleteButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+		deleteButton.setPrefSize(75, 40);
+		deleteButton.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		deleteButton.setFont(Font.font(16));
 		deleteButton.setOnAction(event -> {
 			removeLetter();
@@ -262,7 +262,7 @@ public class Controller implements Initializable {
 		// Adding enter key
 		Button enterButton = new Button("Enter");
 		enterButton.setPrefSize(60, 40);
-		enterButton.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+		enterButton.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		enterButton.setFont(Font.font(16));
 		enterButton.setOnAction(event -> {
 			try {
@@ -282,7 +282,7 @@ public class Controller implements Initializable {
 		for (String key : keys) {
 			Button button = new Button(key);
 			button.setPrefSize(40, 40);
-			button.setStyle("-fx-background-color: grey; -fx-text-fill: white;");
+			button.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 			button.setFont(Font.font(16));
 			button.setOnAction(event -> {
 				inputLetter(button.getText()); // Use the centralized input method
@@ -365,10 +365,11 @@ public class Controller implements Initializable {
 		playAgainButton.setVisible(true);
 		adminCheck.setVisible(true);
 		settingsButton.setVisible(adminCheck.isSelected());
+		changeVocab.setVisible(false);
 	}
 	private void makeGridPane() {
 		gridPane.setPrefHeight(326);
-		gridPane.setPrefWidth(270 + ((7 - 5) * 46));
+		gridPane.setPrefWidth(270 + ((2) * 46));
 
 		for (int i = 5; i < 7; i++) {
 			ColumnConstraints columnConstraints = new ColumnConstraints();
@@ -524,6 +525,7 @@ public class Controller implements Initializable {
 		statsButton.setVisible(false);
 		backButton.setVisible(true);
 		playAgainButton.setVisible(false);
+		changeVocab.setVisible(true);
 	}
 
 	@FXML
@@ -531,9 +533,13 @@ public class Controller implements Initializable {
 		for (int i = 0; i < 6; i++) {
 			for (int j = 0; j < textFields[i].length; j++) {
 				textFields[i][j].setText("");
+				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
 			}
 		}
-		
+		for (Button button : keyBoardButtons) {
+			button.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
+		}
+		textFields[0][0].requestFocus();
 		m_GameDriver.reset();
 	}
 		/**

@@ -64,6 +64,8 @@ public class GameDriver {
 		guessedLetters = new ArrayList<>();
 		greenLetters = new ArrayList<>();
 		correctWord = m_WordDataTable.getRandomWord();
+		usedGuesses = 0;
+		System.out.println(correctWord);
 	}
 
 	/**
