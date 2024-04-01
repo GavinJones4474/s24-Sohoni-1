@@ -71,7 +71,9 @@ public class WordDataTable {
 			} catch (Exception e) {
 				//System.out.println("Bad file type");
 				System.out.println(e.getMessage());
-				updateFromFile(System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt");
+				String wordsFile = System.getProperty("java.class.path");
+				wordsFile = wordsFile.substring(0,wordsFile.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
+				updateFromFile(wordsFile);
 			}
 		}
 

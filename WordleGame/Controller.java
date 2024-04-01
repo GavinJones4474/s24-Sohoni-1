@@ -14,9 +14,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
 
-import javax.swing.*;
 import java.io.IOException;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -33,7 +31,7 @@ public class Controller implements Initializable {
 
 	// internal variables
 	private char[][] inputLetters;
-	private ArrayList<Button> keyBoardButtons = new ArrayList<>();
+	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	private int letterIndex = 0;
 	private int wordLength;
 	public GameDriver m_GameDriver;
@@ -90,7 +88,7 @@ public class Controller implements Initializable {
 		this.wordLength = m_WordDataTable.wordLength;
 		this.textFields = new TextField[6][7];
 		// Prepare login page
-		FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("LoginPage.fxml"));
+		FXMLLoader loginLoader = new FXMLLoader(getClass().getResource("/Resources/LoginPage.fxml"));
 		Scene loginScene = new Scene(loginLoader.load());
 		m_LoginPage = loginLoader.getController();
 		Stage loginStage = new Stage();
@@ -165,6 +163,7 @@ public class Controller implements Initializable {
 	public void addHint(char c, int hintIndex, int usedGuesses) {
 		System.out.println(c + " is at " + hintIndex);
 		textFields[usedGuesses][hintIndex].setText(String.valueOf(c));
+		textFields[usedGuesses][hintIndex].requestFocus();
 		hintButton.setDisable(true);
 	}
 
@@ -398,8 +397,10 @@ public class Controller implements Initializable {
 	}
 
 	public void changeWordLength() {
-		if (m_GameDriver.getWordsFile().equals(System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt")) {
-			m_GameDriver.setWordsFile(System.getProperty("user.dir") + "/Resources/common7letterwords.txt");
+		String location = System.getProperty("java.class.path");
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
+		if (m_GameDriver.getWordsFile().equals(location)) {
+			m_GameDriver.setWordsFile(location.substring(0,location.length()-28) + "common7letterwords.txt");
 			wordLength = 7;
 			TextField[][] newTextFields = new TextField[6][wordLength];
 			for (int x = 0; x < textFields.length; x++) {
@@ -425,7 +426,7 @@ public class Controller implements Initializable {
 			//int numCols = gridPane.getColumnConstraints().size();
 			//System.out.println("Number of columns: " + numCols);
 		} else {
-			m_GameDriver.setWordsFile(System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt");
+			m_GameDriver.setWordsFile(location);
 			wordLength = 5;
 			for (int j = 0; j < 6; j++) {
 				for (int i = 6; i > wordLength - 1; i--) {
@@ -568,7 +569,9 @@ public class Controller implements Initializable {
 			userCommonLetters.setDisable(true);
 			ArrayList<Character> letters = new ArrayList<>();
 			ArrayList<String> words = new ArrayList<>();
-			Scanner scanner = new Scanner(new File("Resources/userStats.txt"));
+			String fileLocation = System.getProperty("java.class.path");
+			fileLocation = fileLocation.substring(0,fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/userStats.txt";
+			Scanner scanner = new Scanner(new File(fileLocation));
 			String[] fileChars;
 			String[] fileStr;
 			if (scanner.hasNext()) {

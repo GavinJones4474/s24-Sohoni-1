@@ -9,9 +9,9 @@
    <children>
       <Label fx:id="instructionLabel" alignment="CENTER" layoutX="210.0" layoutY="54.0" prefHeight="17.0" prefWidth="178.0" text="Log in to Account" textFill="WHITE" />
       <Label layoutX="168.0" layoutY="98.0" prefHeight="17.0" prefWidth="67.0" text="Username" textFill="WHITE" />
-      <TextField fx:id="usernameBox" layoutX="248.0" layoutY="94.0" onKeyReleased="#ConfirmPossibleAccountInfo" prefHeight="25.0" prefWidth="184.0" />
       <TextField fx:id="passwordBox" layoutX="248.0" layoutY="127.0" onKeyReleased="#ConfirmPossibleAccountInfo" prefHeight="25.0" prefWidth="184.0" />
       <Label layoutX="168.0" layoutY="131.0" prefHeight="17.0" prefWidth="67.0" text="Password" textFill="WHITE" />
+      <TextField fx:id="usernameBox" layoutX="248.0" layoutY="94.0" onKeyReleased="#ConfirmPossibleAccountInfo" prefHeight="25.0" prefWidth="184.0" />
       <Button fx:id="loginButton" disable="true" layoutX="274.0" layoutY="175.0" mnemonicParsing="false" onAction="#LogInToAccount" text="Log in" />
       <Button fx:id="createAccountButton" disable="true" layoutX="250.0" layoutY="175.0" mnemonicParsing="false" onAction="#CreateNewAccount" prefHeight="25.0" prefWidth="102.0" text="Create Account" visible="false" />
       <Label fx:id="badValueLabel" alignment="CENTER" contentDisplay="CENTER" layoutX="23.0" layoutY="221.0" prefHeight="17.0" prefWidth="554.0" text="Incorrect Username or Password" textAlignment="CENTER" textFill="RED" textOverrun="CLIP" visible="false" />

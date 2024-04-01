@@ -18,9 +18,12 @@ public class UserDataTable {
 	 *
 	 */
 	public UserDataTable() throws IOException {
-		File directory = new File(System.getProperty("user.dir") + "/Resources/UserData/");
+		String fileLocation = System.getProperty("java.class.path");
+		fileLocation = fileLocation.substring(0,fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/UserData/";
+		File directory = new File(fileLocation);
 		for (File f : Objects.requireNonNull(directory.listFiles())){
 			String username = f.getName();
+			username = username.substring(0, username.length()-4);
 			BufferedReader in = new BufferedReader(new FileReader(f));
 			User newUser = new User(username, in.readLine());
 			users.put(username, newUser);
@@ -46,10 +49,12 @@ public class UserDataTable {
 	 * @param password
 	 * @return
 	 */
-	public User addUser(String username, String password) {
+	public User addUser(String username, String password) throws FileNotFoundException {
 		if (!users.containsKey(username)) {
-			users.put(username, new User(username, password));
-			return users.get(username);
+			User u = new User(username, password);
+			users.put(username, u);
+			u.saveData();
+			return u;
 		} else return null;
 	}
 
@@ -60,9 +65,17 @@ public class UserDataTable {
 	 * @return
 	 */
 	public User getUser(String username, String password) {
-		if (!users.containsKey(username) && users.get(username).confirmLogin(username, password)) {
-			return users.get(username);
+		String key = getKey(username);
+		if (key != null && users.get(key).confirmLogin(username, password)) {
+			return users.get(key);
 		} else return null;
+	}
+
+	private String getKey(String username) {
+		for (String key : users.keySet()){
+			if (Objects.equals(username, key)) return key;
+		}
+		return null;
 	}
 
 	/**

@@ -71,7 +71,9 @@ public class User {
     }
 
 	public void saveData() throws FileNotFoundException {
-		PrintWriter out = new PrintWriter(System.getProperty("user.dir") + "/Resources/UserData/"+username+".txt");
+		String location = System.getProperty("java.class.path");
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/UserData/"+username+".txt";
+		PrintWriter out = new PrintWriter(location);
 		out.println(password);
 		out.println(userType);
 		out.println(guessCount);

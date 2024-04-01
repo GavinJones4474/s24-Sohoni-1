@@ -10,11 +10,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
-import javafx.geometry.Pos;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 
 import java.util.ArrayList;
 import java.util.Objects;
@@ -51,8 +46,9 @@ public class GameDriver {
         greenLetters = new ArrayList<>();
         m_Controller = controller;
 		m_WordDataTable = new WordDataTable(controller);
-        this.usedGuesses = 0;
-		this.wordsFile = System.getProperty("user.dir") + "/Resources/WordlePossibleAnswerList.txt";
+        usedGuesses = 0;
+		wordsFile = System.getProperty("java.class.path");
+		wordsFile = wordsFile.substring(0,wordsFile.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
         m_WordDataTable.updateFromFile(wordsFile);
         correctWord = m_WordDataTable.getRandomWord();
 		m_UserDataTable = new UserDataTable();
@@ -125,13 +121,15 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	private void addGuessedLetters(String word) throws IOException {
+		String fileLocation = System.getProperty("java.class.path");
+		fileLocation = fileLocation.substring(0,fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/";
 		for (int i = 0; i < word.length(); i++) {
 			guessedLetters.add(word.charAt(i));
 			// Update the letter guess count, and if the word does not exist, add it to the map.
 			m_WordDataTable.letterGuessCounts.put(word.charAt(i),
 					m_WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
-		Scanner scanner = new Scanner(new File("Resources/userStats.txt"));
+		Scanner scanner = new Scanner(new File(fileLocation+"Resources/userStats.txt"));
 		String prevLetters = "";
 		String prevWords = "";
 		if(scanner.hasNext()){
@@ -139,7 +137,7 @@ public class GameDriver {
 			System.out.println(prevLetters);
 			prevWords = scanner.nextLine();
 		}
-		FileWriter file = new FileWriter("Resources/userStats.txt");
+		FileWriter file = new FileWriter(fileLocation+"Resources/userStats.txt");
 		for (int i = 0; i < word.length(); i++) {
 			file.write(word.charAt(i)+ ", ");
 		}
@@ -221,7 +219,7 @@ public class GameDriver {
 	 * @param password the password for the new user
 	 * @return a boolean representing whether the user creation process was successful
 	 */
-	public boolean createUser(String username, String password){
+	public boolean createUser(String username, String password) throws FileNotFoundException {
 		User temp = m_UserDataTable.addUser(username, password);
 		if (temp != null) activeUser = temp;
 		return temp != null;
