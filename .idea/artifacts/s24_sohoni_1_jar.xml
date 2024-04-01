@@ -1,5 +1,5 @@
 <component name="ArtifactManager">
-  <artifact type="jar" build-on-make="true" name="s24-sohoni-1:jar">
+  <artifact type="jar" name="s24-sohoni-1:jar">
     <output-path>$PROJECT_DIR$/out/artifacts/s24_sohoni_1_jar</output-path>
     <root id="archive" name="s24-sohoni-1.jar">
       <element id="module-output" name="s24-sohoni-1" />

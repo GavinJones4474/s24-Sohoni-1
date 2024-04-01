@@ -7,6 +7,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
+import java.io.FileNotFoundException;
 import java.util.Objects;
 
 /**
@@ -112,7 +113,7 @@ public class LoginPage {
      * Tells the GameDriver to run the createUser method, and closes the stage if the account creation process is successful
      */
     @FXML
-    public void CreateNewAccount() {
+    public void CreateNewAccount() throws FileNotFoundException {
         if (m_GameDriver.createUser(usernameBox.getText(), passwordBox.getText())){
             userSet = true;
             stage.close();
