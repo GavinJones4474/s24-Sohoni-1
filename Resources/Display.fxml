@@ -43,7 +43,7 @@
             <Button fx:id="playAgainButton" mnemonicParsing="false" onAction="#playAgain" prefHeight="28.0" text="Play Again" />
             <CheckBox fx:id="adminCheck" layoutX="100.0" layoutY="400.0" mnemonicParsing="false" onAction="#adminView" text="Admin" textFill="WHITE" />
             <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#settings" text="Settings" visible="false" />
-            <Button fx:id="changeVocab" mnemonicParsing="false" onAction="#changeWordLength" text="Change Length" visible="false" />
+            <Button fx:id="changeWordLengthButton" mnemonicParsing="false" onAction="#changeWordLength" text="Change Length" visible="false" />
          </children>
       </HBox>
       <ScrollPane fx:id="scrollPaneLetters" layoutX="154.0" layoutY="135.0" prefHeight="371.0" prefWidth="146.0" visible="false">
@@ -57,7 +57,8 @@
          </content>
       </ScrollPane>
       <Button fx:id="backButton" layoutX="63.0" layoutY="333.0" mnemonicParsing="false" onAction="#backButton" text="Back" visible="false" />
-      <Button fx:id="changeVocabButton" layoutX="356.0" layoutY="135.0" mnemonicParsing="false" onAction="#changeVocab" text="Change Vocabulary" visible="false" />
+      <Button fx:id="changeGuessVocabButton" layoutX="356.0" layoutY="135.0" mnemonicParsing="false" onAction="#changeGuessVocab" text="Change Vocabulary" visible="false" />
+       <Button fx:id="changeAnswerVocabButton" layoutX="356.0" layoutY="170.0" mnemonicParsing="false" onAction="#changeAnswerVocab" text="Change Vocabulary" visible="false" />
    </children>
    <opaqueInsets>
       <Insets />
