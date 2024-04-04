@@ -400,7 +400,7 @@ public class Controller implements Initializable {
 		String location = System.getProperty("java.class.path");
 		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
 		if (m_GameDriver.getWordsFile().equals(location)) {
-			m_GameDriver.setWordsFile(location.substring(0,location.length()-28) + "common7letterwords.txt");
+			m_GameDriver.setWordsFile(location.substring(0,location.length()-28) + "7letterwords.txt");
 			wordLength = 7;
 			TextField[][] newTextFields = new TextField[6][wordLength];
 			for (int x = 0; x < textFields.length; x++) {
