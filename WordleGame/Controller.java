@@ -43,6 +43,8 @@ public class Controller implements Initializable {
 	@FXML
 	private Button hintButton;
 	@FXML
+	private CheckBox hardMode;
+	@FXML
 	private Button statsButton;
 	@FXML
 	private GridPane gridPane;
@@ -127,6 +129,11 @@ public class Controller implements Initializable {
 			System.out.println("Guess: " + guess);
 			if (m_GameDriver.guessWord(guess.toString().toLowerCase()) &&
 					!guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
+				if (hardMode.isSelected()) {
+					for (int c = 0; c < wordLength; c++) {
+						textFields[currentGuessRow][c].setText("");
+					}
+				}
 				for (int c = 0; c < wordLength; c++) {
 					textFields[currentGuessRow][c].setMouseTransparent(true);
 					textFields[currentGuessRow][c].setFocusTraversable(false);
@@ -154,6 +161,10 @@ public class Controller implements Initializable {
 	public void pressHint() {
 		m_GameDriver.giveHintLetter();
 	}
+	
+	@FXML public void setHardMode() {
+		textFields[m_GameDriver.getUsedGuesses()][0].requestFocus();
+	}
 
 	/**
 	 * Used by GameDriver to tell the display the location and character for a hint message
@@ -165,6 +176,7 @@ public class Controller implements Initializable {
 		textFields[usedGuesses][hintIndex].setText(String.valueOf(c));
 		textFields[usedGuesses][hintIndex].requestFocus();
 		hintButton.setDisable(true);
+		textFields[m_GameDriver.getUsedGuesses()][0].requestFocus();
 	}
 
 	/**
@@ -173,25 +185,27 @@ public class Controller implements Initializable {
 	 * @param colorStyle the color to make the button
 	 */
 	public void updateKeyboardButtonStyle(String letter, String colorStyle) {
-		for (Button button : keyBoardButtons) {
-			if (button.getText().equalsIgnoreCase(letter)) {
-				String currentStyle = button.getStyle();
-				boolean updateNeeded = false;
-
-				if (colorStyle.contains("green")) {
-					// Always update if the new color is green
-					updateNeeded = true;
-				} else if (colorStyle.contains("#DAA520") && !currentStyle.contains("green")) {
-					// Update to yellow only if the current color is not green
-					updateNeeded = true;
-				} else if (colorStyle.contains("grey")) {
-					// Update to grey only if there's no current style (initial state)
-					updateNeeded = true;
-				}
-
-				if (updateNeeded) {
-					button.setStyle(colorStyle);
-					break; // Stop once the correct button is found and updated
+		if (!hardMode.isSelected()) {
+			for (Button button : keyBoardButtons) {
+				if (button.getText().equalsIgnoreCase(letter)) {
+					String currentStyle = button.getStyle();
+					boolean updateNeeded = false;
+					
+					if (colorStyle.contains("green")) {
+						// Always update if the new color is green
+						updateNeeded = true;
+					} else if (colorStyle.contains("#DAA520") && !currentStyle.contains("green")) {
+						// Update to yellow only if the current color is not green
+						updateNeeded = true;
+					} else if (colorStyle.contains("grey")) {
+						// Update to grey only if there's no current style (initial state)
+						updateNeeded = true;
+					}
+					
+					if (updateNeeded) {
+						button.setStyle(colorStyle);
+						break; // Stop once the correct button is found and updated
+					}
 				}
 			}
 		}
