@@ -60,11 +60,7 @@ public class WordDataTable {
 						throw new Exception("Bad file type");
 					}
 				}
-				if (wordLength == 7) {
-					controller.changeTo7();
-				} else {
-					controller.changeTo5();
-				}
+				controller.changeBoardLength(wordLength);
 			} catch (IOException e) {
 				System.err.println("Error reading from file: " + e.getMessage());
 				e.printStackTrace();
