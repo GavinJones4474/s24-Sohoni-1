@@ -15,7 +15,8 @@ class WordLengthTest {
     public void testWordLength() throws IOException {
         Controller controller = new Controller();
         assertEquals(5, controller.getWordLength());
-        controller.m_GameDriver.setWordsFile("7letterwords.txt");
+        controller.m_GameDriver.setGuessWordsFile("common7letterwords.txt");
+        controller.m_GameDriver.setAnswerWordsFile("common7letterwords.txt");
         assertEquals(7, controller.getWordLength());
     }
 }
