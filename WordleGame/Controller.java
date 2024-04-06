@@ -672,13 +672,15 @@ public class Controller implements Initializable {
 	}
 
 	public void changeBoardLength(int newLength) {
-		if (newLength > 2 && newLength < 9) {
-			wordLength = newLength;
-			gridPane.setPrefWidth(55 * wordLength - 8);
-			gridPane.setLayoutX((658 - 55 * wordLength) / 2.0);
-			for (int j = 0; j < MAX_GUESSES; j++) {
-				for (int i = 0; i < MAX_WORD_LENGTH; i++) {
-					textFields[j][i].setVisible(i < newLength);
+		if (inititalized) {
+			if (newLength > 2 && newLength < 9) {
+				wordLength = newLength;
+				gridPane.setPrefWidth(55 * wordLength - 8);
+				gridPane.setLayoutX((658 - 55 * wordLength) / 2.0);
+				for (int j = 0; j < MAX_GUESSES; j++) {
+					for (int i = 0; i < MAX_WORD_LENGTH; i++) {
+						textFields[j][i].setVisible(i < newLength);
+					}
 				}
 			}
 		}
