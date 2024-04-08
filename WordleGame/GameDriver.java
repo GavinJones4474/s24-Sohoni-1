@@ -118,6 +118,7 @@ public class GameDriver {
 			}
 		}
 		System.out.println("Word: " + word + " is not of correct length");
+		System.out.println(guessDataTable.wordLength);
 		// TODO: Indicate to the user that the word is not of the correct length
 		return false;
 	}

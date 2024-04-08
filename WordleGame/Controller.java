@@ -32,13 +32,15 @@ public class Controller implements Initializable {
 	// internal variables
 	public int MAX_GUESSES = 6;
 	public int MAX_WORD_LENGTH = 8;
+	public String location = System.getProperty("java.class.path");
+	private char[][] inputLetters;
 	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	private int letterIndex = 0;
 	private int wordLength;
 	public GameDriver m_GameDriver;
 	private TextField[][] textFields;
 	public WordDataTable guessDataTable;
-	public boolean inititalized = false;
+	public boolean initialized = false;
 	private LoginPage m_LoginPage;
 	// fx-id variables for gameplay
 	@FXML
@@ -62,13 +64,25 @@ public class Controller implements Initializable {
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
 
 	@FXML
-	private Button changeWordLengthButton;
-
-	@FXML
 	private Button changeGuessVocabButton;
-
 	@FXML
 	private Button changeAnswerVocabButton;
+	@FXML
+	private final ToggleGroup group = new ToggleGroup();
+	@FXML
+	private Label chooseLength;
+	@FXML
+	private RadioButton length3;
+	@FXML
+	private RadioButton length4;
+	@FXML
+	private RadioButton length5;
+	@FXML
+	private RadioButton length6;
+	@FXML
+	private RadioButton length7;
+	@FXML
+	private RadioButton length8;
 
 	@FXML
 	private Button settingsButton;
@@ -83,7 +97,6 @@ public class Controller implements Initializable {
 
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
-	 *
 	 * @throws IOException occurs if there was an error while saving data to the stat storage file
 	 */
 	public Controller() throws IOException {
@@ -101,7 +114,7 @@ public class Controller implements Initializable {
 		m_LoginPage.setM_GameDriver(m_GameDriver);
 		m_LoginPage.setStage(loginStage);
 		loginStage.showAndWait(); //ensure gameplay stage does not display until the login process is complete
-		inititalized = true;
+		initialized = true;
 	}
 
 
@@ -163,8 +176,7 @@ public class Controller implements Initializable {
 
 	/**
 	 * Used by GameDriver to tell the display the location and character for a hint message
-	 *
-	 * @param c         the character in the hint's location
+	 * @param c the character in the hint's location
 	 * @param hintIndex the index of the character that the hint is indicating
 	 */
 	public void addHint(char c, int hintIndex, int usedGuesses) {
@@ -176,8 +188,7 @@ public class Controller implements Initializable {
 
 	/**
 	 * Used by GameDriver to tell the display what color to make a keyboard button
-	 *
-	 * @param letter     the letter of the button to be updated
+	 * @param letter the letter of the button to be updated
 	 * @param colorStyle the color to make the button
 	 */
 	public void updateKeyboardButtonStyle(String letter, String colorStyle) {
@@ -208,7 +219,6 @@ public class Controller implements Initializable {
 
 	/**
 	 * Used by GameDriver to tell the display what colors to make each letter in a submitted guess
-	 *
 	 * @param colors a string of the same length as the target word, with each character representing the color of a letter cell
 	 */
 	public void setRowColors(String colors) {
@@ -238,8 +248,7 @@ public class Controller implements Initializable {
 
 	/**
 	 * Prepares the TextField array so the user can view and input words, and adds the event filters which allow for keyboard inputs
-	 *
-	 * @param location  unused
+	 * @param location unused
 	 * @param resources unused
 	 */
 	@Override
@@ -250,12 +259,19 @@ public class Controller implements Initializable {
 		scrollPaneWords.setVisible(false);
 		backButton.setVisible(false);
 		makeGridPane();
+		length3.setToggleGroup(group);
+		length4.setToggleGroup(group);
+		length5.setToggleGroup(group);
+		length6.setToggleGroup(group);
+		length7.setToggleGroup(group);
+		length8.setToggleGroup(group);
+		length5.setSelected(true);
 		//Making the keyboard below
-
+		
 		String[] topRowKeys = "QWERTYUIOP".split("");
 		String[] homeRowKeys = "ASDFGHJKL".split("");
 		String[] bottomRowKeys = "ZXCVBNM".split("");
-
+		
 		// Adding backspace key
 		Button deleteButton = new Button("Delete");
 		deleteButton.setPrefSize(75, 40);
@@ -265,11 +281,11 @@ public class Controller implements Initializable {
 			removeLetter();
 		});
 		bottomRowHBox.getChildren().add(deleteButton);
-
+		
 		createKeyboardRow(topRowHBox, topRowKeys);
 		createKeyboardRow(homeRowHBox, homeRowKeys);
 		createKeyboardRow(bottomRowHBox, bottomRowKeys);
-
+		
 		// Adding enter key
 		Button enterButton = new Button("Enter");
 		enterButton.setPrefSize(60, 40);
@@ -287,7 +303,6 @@ public class Controller implements Initializable {
 
 	/**
 	 * Creates a row of buttons for the keyboard
-	 *
 	 * @param hbox the HBox to add the buttons to
 	 * @param keys the keys to add to the row
 	 */
@@ -304,7 +319,7 @@ public class Controller implements Initializable {
 			keyBoardButtons.add(button);
 		}
 	}
-
+	
 	/**
 	 * Updates the focus based on the current game state, specifically the row and letter index within that row.
 	 * This method ensures that the focus is always set to the next expected input field, allowing for a smooth
@@ -349,7 +364,6 @@ public class Controller implements Initializable {
 
 	/**
 	 * Triggers the submitGuess method if an ENTER keycode is received
-	 *
 	 * @param event the event associated with the enter key press
 	 * @throws IOException occurs if there was an error while saving data to the stat storage file
 	 */
@@ -380,12 +394,18 @@ public class Controller implements Initializable {
 		playAgainButton.setVisible(true);
 		adminCheck.setVisible(true);
 		settingsButton.setVisible(adminCheck.isSelected());
-		changeWordLengthButton.setVisible(false);
+		chooseLength.setVisible(false);
+		length3.setVisible(false);
+		length4.setVisible(false);
+		length5.setVisible(false);
+		length6.setVisible(false);
+		length7.setVisible(false);
+		length8.setVisible(false);
 	}
 
 	private void makeGridPane() {
 		gridPane.setPrefHeight(326);
-		gridPane.setPrefWidth(270 + ((2) * 46));
+		gridPane.setPrefWidth(270 + ((3) * 46));
 
 		for (int i = 5; i < MAX_WORD_LENGTH; i++) {
 			ColumnConstraints columnConstraints = new ColumnConstraints();
@@ -411,50 +431,6 @@ public class Controller implements Initializable {
 		}
 	}
 
-	public void changeWordLength() {
-		String location = System.getProperty("java.class.path");
-		location = location.substring(0, location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
-		if (m_GameDriver.getGuessWordsFile().equals(location)) {
-			location = location.substring(0, location.length() - 28) + "common7letterwords.txt";
-			m_GameDriver.setGuessWordsFile(location);
-			m_GameDriver.setAnswerWordsFile(location);
-			wordLength = 7;
-			TextField[][] newTextFields = new TextField[MAX_GUESSES][wordLength];
-			for (int x = 0; x < textFields.length; x++) {
-				System.arraycopy(textFields[x], 0, newTextFields[x], 0, textFields[x].length);
-			}
-			gridPane.setPrefWidth(270 + ((wordLength - 5) * 46));
-			if (newTextFields[0][6] == null) {
-				for (int i = 5; i < wordLength; i++) {
-					ColumnConstraints columnConstraints = new ColumnConstraints();
-					columnConstraints.setPrefWidth(100);
-					gridPane.getColumnConstraints().add(columnConstraints);
-				}
-			}
-			for (int i = 0; i < MAX_GUESSES; i++) {
-				for (int j = 5; j < wordLength; j++) {
-					if (newTextFields[i][j] == null) {
-						addTextFields(i, j, newTextFields);
-					} else {
-						newTextFields[i][j].setVisible(true);
-					}
-				}
-			}
-			//int numCols = gridPane.getColumnConstraints().size();
-			//System.out.println("Number of columns: " + numCols);
-		} else {
-			m_GameDriver.setGuessWordsFile(location.substring(0, location.length() - 14) + "GuessList.txt");
-			m_GameDriver.setAnswerWordsFile(location);
-			wordLength = 5;
-			for (int j = 0; j < MAX_GUESSES; j++) {
-				for (int i = 6; i > wordLength - 1; i--) {
-					textFields[j][i].setVisible(false);
-				}
-			}
-		}
-		System.out.println(m_GameDriver.getGuessWordsFile());
-		textFields[0][0].requestFocus();
-	}
 
 
 	private void addTextFields(int i, int j, TextField[][] textFields) {
@@ -467,6 +443,10 @@ public class Controller implements Initializable {
 		textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
 		textFields[i][j].setFont(Font.font(18));
 		textFields[i][j].setAlignment(Pos.CENTER);
+		textFields[i][j].setMouseTransparent(true);
+		textFields[i][j].setFocusTraversable(true);
+		textFields[0][0].setMouseTransparent(false);
+		textFields[0][0].setFocusTraversable(true);
 
 		//Adding basic Wordle functionality
 		//Only allows one letter per box
@@ -561,7 +541,13 @@ public class Controller implements Initializable {
 		statsButton.setVisible(false);
 		backButton.setVisible(true);
 		playAgainButton.setVisible(false);
-		changeWordLengthButton.setVisible(true);
+		chooseLength.setVisible(true);
+		length3.setVisible(true);
+		length4.setVisible(true);
+		length5.setVisible(true);
+		length6.setVisible(true);
+		length7.setVisible(true);
+		length8.setVisible(true);
 	}
 
 	@FXML
@@ -570,6 +556,8 @@ public class Controller implements Initializable {
 			for (int j = 0; j < textFields[i].length; j++) {
 				textFields[i][j].setText("");
 				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
+				textFields[0][0].setMouseTransparent(false);
+				textFields[0][0].setFocusTraversable(true);
 			}
 		}
 		for (Button button : keyBoardButtons) {
@@ -582,7 +570,6 @@ public class Controller implements Initializable {
 
 	/**
 	 * Assembles the stats page information, then takes away the game view and pulls up the stats page
-	 *
 	 * @throws FileNotFoundException occurs if there is an error while parsing the stat storage file
 	 */
 	@FXML
@@ -672,7 +659,7 @@ public class Controller implements Initializable {
 	}
 
 	public void changeBoardLength(int newLength) {
-		if (inititalized) {
+		if (initialized) {
 			if (newLength > 2 && newLength < 9) {
 				wordLength = newLength;
 				gridPane.setPrefWidth(55 * wordLength - 8);
@@ -684,5 +671,54 @@ public class Controller implements Initializable {
 				}
 			}
 		}
+	}
+	@FXML
+	private void changeTo3() {
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/3letterwords.txt";
+		m_GameDriver.setGuessWordsFile(location);
+		m_GameDriver.setAnswerWordsFile(location);
+		changeBoardLength(3);
+		playAgain();
+	}
+	@FXML
+	private void changeTo4() {
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/4letterwords.txt";
+		m_GameDriver.setGuessWordsFile(location);
+		m_GameDriver.setAnswerWordsFile(location);
+		changeBoardLength(4);
+		playAgain();
+	}
+	@FXML
+	private void changeTo5() {
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
+		m_GameDriver.setAnswerWordsFile(location);
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleGuessList.txt";
+		m_GameDriver.setGuessWordsFile(location);
+		changeBoardLength(5);
+		playAgain();
+	}
+	@FXML
+	private void changeTo6() {
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/6letterwords.txt";
+		m_GameDriver.setGuessWordsFile(location);
+		m_GameDriver.setAnswerWordsFile(location);
+		changeBoardLength(6);
+		playAgain();
+	}
+	@FXML
+	private void changeTo7() {
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/7letterwords.txt";
+		m_GameDriver.setGuessWordsFile(location);
+		m_GameDriver.setAnswerWordsFile(location);
+		changeBoardLength(7);
+		playAgain();
+	}
+	@FXML
+    private void changeTo8() {
+		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/8letterwords.txt";
+		m_GameDriver.setGuessWordsFile(location);
+		m_GameDriver.setAnswerWordsFile(location);
+		changeBoardLength(8);
+		playAgain();
 	}
 }
