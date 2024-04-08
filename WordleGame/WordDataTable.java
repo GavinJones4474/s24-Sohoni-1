@@ -51,16 +51,14 @@ public class WordDataTable {
 				String line;
 				while ((line = reader.readLine()) != null) {
 					line = line.trim();
-					if (wordLength == null) {
-						wordLength = line.length();
-					}
+					wordLength = line.length();
 					if (!line.isEmpty() && !line.contains(" ")) {
 						words.add(line.toLowerCase());
 					} else {
 						throw new Exception("Bad file type");
 					}
 				}
-				controller.changeBoardLength(wordLength);
+				//controller.changeBoardLength(wordLength);
 			} catch (IOException e) {
 				System.err.println("Error reading from file: " + e.getMessage());
 				e.printStackTrace();
@@ -73,8 +71,8 @@ public class WordDataTable {
 			}
 		}
 
-		public ArrayList<String> showWords () {
-			return words;
+		public void showWords () {
+			System.out.println(words);
 		}
 
 }
