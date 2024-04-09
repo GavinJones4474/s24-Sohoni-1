@@ -33,6 +33,16 @@ public class Controller implements Initializable {
 	public int MAX_GUESSES = 6;
 	public int MAX_WORD_LENGTH = 8;
 	public String location = System.getProperty("java.class.path");
+	public Button changeGuessVocabButton;
+	public Button changeAnswerVocabButton;
+	public Label chooseLength;
+	public RadioButton length3;
+	public RadioButton length4;
+	public RadioButton length5;
+	public RadioButton length6;
+	public RadioButton length7;
+	public RadioButton length8;
+	public TextArea hintDisplay;
 	private char[][] inputLetters;
 	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	private int letterIndex = 0;
@@ -46,6 +56,8 @@ public class Controller implements Initializable {
 	@FXML
 	private Button hintButton;
 	@FXML
+	private CheckBox hardMode;
+	@FXML
 	private Button statsButton;
 	@FXML
 	private GridPane gridPane;
@@ -56,6 +68,8 @@ public class Controller implements Initializable {
 	private ScrollPane scrollPaneLetters;
 	@FXML
 	private TextArea userCommonWords;
+
+	private final ToggleGroup group = new ToggleGroup();
 	@FXML
 	private ScrollPane scrollPaneWords;
 	@FXML
@@ -64,26 +78,10 @@ public class Controller implements Initializable {
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
 
 	@FXML
-	private Button changeGuessVocabButton;
-	@FXML
-	private Button changeAnswerVocabButton;
-	@FXML
-	private final ToggleGroup group = new ToggleGroup();
-	@FXML
-	private Label chooseLength;
-	@FXML
-	private RadioButton length3;
-	@FXML
-	private RadioButton length4;
-	@FXML
-	private RadioButton length5;
-	@FXML
-	private RadioButton length6;
-	@FXML
-	private RadioButton length7;
-	@FXML
-	private RadioButton length8;
+	private Button changeVocab;
 
+	@FXML
+	private Button changeVocabButton;
 	@FXML
 	private Button settingsButton;
 
@@ -94,6 +92,8 @@ public class Controller implements Initializable {
 	private Button playAgainButton;
 
 	FileChooser fileChooser = new FileChooser();
+
+	private boolean hintOn = true;
 
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
@@ -174,17 +174,30 @@ public class Controller implements Initializable {
 		m_GameDriver.giveHintLetter();
 	}
 
+	@FXML public void setHardMode() {
+		textFields[m_GameDriver.getUsedGuesses()][0].requestFocus();
+	}
+
 	/**
 	 * Used by GameDriver to tell the display the location and character for a hint message
-	 * @param c the character in the hint's location
-	 * @param hintIndex the index of the character that the hint is indicating
+	 * @param hints the list of hints given
 	 */
-	public void addHint(char c, int hintIndex, int usedGuesses) {
-		System.out.println(c + " is at " + hintIndex);
-		textFields[usedGuesses][hintIndex].setText(String.valueOf(c));
-		textFields[usedGuesses][hintIndex].requestFocus();
+	public void addHint(ArrayList<String> hints) {
+		hintDisplay.setVisible(true);
+		String temp = "";
+		for (int i = 0; i < hints.size(); i++) {
+			temp = temp + " " + hints.get(i);
+		}
+		hintDisplay.setText(temp);
+		hintOn = false;
 		hintButton.setDisable(true);
+//		System.out.println(c + " is at " + hintIndex);
+//		textFields[usedGuesses][hintIndex].setText(String.valueOf(c));
+//		textFields[usedGuesses][hintIndex].requestFocus();
+//		hintButton.setDisable(true);
+//		textFields[m_GameDriver.getUsedGuesses()][0].requestFocus();
 	}
+
 
 	/**
 	 * Used by GameDriver to tell the display what color to make a keyboard button
@@ -267,11 +280,11 @@ public class Controller implements Initializable {
 		length8.setToggleGroup(group);
 		length5.setSelected(true);
 		//Making the keyboard below
-		
+
 		String[] topRowKeys = "QWERTYUIOP".split("");
 		String[] homeRowKeys = "ASDFGHJKL".split("");
 		String[] bottomRowKeys = "ZXCVBNM".split("");
-		
+
 		// Adding backspace key
 		Button deleteButton = new Button("Delete");
 		deleteButton.setPrefSize(75, 40);
@@ -281,11 +294,11 @@ public class Controller implements Initializable {
 			removeLetter();
 		});
 		bottomRowHBox.getChildren().add(deleteButton);
-		
+
 		createKeyboardRow(topRowHBox, topRowKeys);
 		createKeyboardRow(homeRowHBox, homeRowKeys);
 		createKeyboardRow(bottomRowHBox, bottomRowKeys);
-		
+
 		// Adding enter key
 		Button enterButton = new Button("Enter");
 		enterButton.setPrefSize(60, 40);
@@ -319,7 +332,7 @@ public class Controller implements Initializable {
 			keyBoardButtons.add(button);
 		}
 	}
-	
+
 	/**
 	 * Updates the focus based on the current game state, specifically the row and letter index within that row.
 	 * This method ensures that the focus is always set to the next expected input field, allowing for a smooth
@@ -401,6 +414,10 @@ public class Controller implements Initializable {
 		length6.setVisible(false);
 		length7.setVisible(false);
 		length8.setVisible(false);
+		hintDisplay.setVisible(!hintOn);
+		topRowHBox.setVisible(true);
+		homeRowHBox.setVisible(true);
+		bottomRowHBox.setVisible(true);
 	}
 
 	private void makeGridPane() {
@@ -508,6 +525,7 @@ public class Controller implements Initializable {
 		settingsButton.setVisible(!settingsButton.isVisible());
 	}
 
+
 	@FXML
 	public void changeGuessVocab() {
 		fileChooser.setTitle("Open Resource File");
@@ -548,6 +566,10 @@ public class Controller implements Initializable {
 		length6.setVisible(true);
 		length7.setVisible(true);
 		length8.setVisible(true);
+		hintDisplay.setVisible(false);
+		topRowHBox.setVisible(false);
+		homeRowHBox.setVisible(false);
+		bottomRowHBox.setVisible(false);
 	}
 
 	@FXML
@@ -566,6 +588,7 @@ public class Controller implements Initializable {
 		textFields[0][0].requestFocus();
 		hintButton.setDisable(false);
 		m_GameDriver.reset();
+		hintDisplay.setVisible(false);
 	}
 
 	/**
@@ -584,6 +607,11 @@ public class Controller implements Initializable {
 		backButton.setVisible(true);
 		userCommonWords.setDisable(true);
 		userCommonLetters.setDisable(true);
+		hintDisplay.setVisible(false);
+		playAgainButton.setVisible(false);
+		topRowHBox.setVisible(false);
+		homeRowHBox.setVisible(false);
+		bottomRowHBox.setVisible(false);
 		ArrayList<Character> letters = new ArrayList<>();
 		ArrayList<String> words = new ArrayList<>();
 		String fileLocation = System.getProperty("java.class.path");
@@ -656,6 +684,11 @@ public class Controller implements Initializable {
 		}
 		userCommonLetters.setText(str);
 		userCommonWords.setText(str1);
+	}
+
+	public void hintOff(){
+		hintOn = false;
+		hintButton.setDisable(true);
 	}
 
 	public void changeBoardLength(int newLength) {
