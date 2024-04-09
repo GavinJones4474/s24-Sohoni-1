@@ -27,9 +27,11 @@ public class GameDriver {
     private ArrayList<Character> guessedLetters;
     private ArrayList<String> guessedWords;
     private ArrayList<Character> greenLetters;
+	private ArrayList<Character> yellowLetters;
 	private String guessWordsFile;
 	private String answerWordsFile;
     public int MAX_GUESSES;
+	private String wordsFile;
     private int usedGuesses;
     public Controller m_Controller;
 	public WordDataTable guessDataTable;
@@ -37,6 +39,7 @@ public class GameDriver {
 	public UserDataTable m_UserDataTable;
 	public User activeUser;
     private boolean hintUsed = false;
+	private ArrayList<String> possibleWords = new ArrayList<>();
 
 	/**
 	 * Constructor which instantiates all the back-end computation and storage classes
@@ -46,6 +49,7 @@ public class GameDriver {
         guessedWords = new ArrayList<>();
         guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
+		yellowLetters = new ArrayList<>();
         m_Controller = controller;
 		usedGuesses = 0;
 		MAX_GUESSES = controller.MAX_GUESSES;
@@ -59,15 +63,18 @@ public class GameDriver {
         correctWord = targetWordTable.getRandomWord();
 		m_UserDataTable = new UserDataTable();
 		activeUser = m_UserDataTable.getGuestUser();
+		possibleWords = targetWordTable.words;
     }
 
 	public void reset(){
 		guessedWords = new ArrayList<>();
 		guessedLetters = new ArrayList<>();
 		greenLetters = new ArrayList<>();
+		yellowLetters = new ArrayList<>();
 		correctWord = targetWordTable.getRandomWord();
 		usedGuesses = 0;
 		hintUsed = false;
+		possibleWords = targetWordTable.words;
 	}
 
 	/**
@@ -110,6 +117,7 @@ public class GameDriver {
 					}
 					showWinScreen();
 				}
+				updatePossibleWords();
 				return true;
 			} else {
 				// TODO: Indicate to the user that the word is not in the word list
@@ -175,6 +183,7 @@ public class GameDriver {
 			if (wordArray[i]!='_' && index!=-1){
 				result[i] = '-';
 				target[index] = '_';
+				yellowLetters.add(wordArray[i]);
 			}
 		}
 		return String.copyValueOf(result);
@@ -185,18 +194,26 @@ public class GameDriver {
 	 */
 	public void giveHintLetter(){
 		if(!hintUsed){
-			char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
-			boolean flag = true;
-			while (flag){
-				if(greenLetters.contains(c)){
-					c = correctWord.charAt((int)(Math.random()*correctWord.length()));
-				}else{
-					flag = false;
-				}
+			ArrayList<String> hints = possibleWords;
+			while (hints.size() > MAX_GUESSES-usedGuesses+1){
+				hints.remove((int)(Math.random()*hints.size()));
 			}
-			greenLetters.add(c);
-			hintUsed = true;
-			m_Controller.addHint(c, correctWord.indexOf(c), usedGuesses);
+			if(!hints.contains(correctWord)){
+				hints.set((int)(Math.random()*hints.size()), correctWord);
+			}
+			m_Controller.addHint(hints);
+//			char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+//			boolean flag = true;
+//			while (flag){
+//				if(greenLetters.contains(c)){
+//					c = correctWord.charAt((int)(Math.random()*correctWord.length()));
+//				}else{
+//					flag = false;
+//				}
+//			}
+//			greenLetters.add(c);
+//			hintUsed = true;
+//			m_Controller.addHint(c, correctWord.indexOf(c), usedGuesses);
 		}
 	}
 	
@@ -294,4 +311,31 @@ public class GameDriver {
 	public void setCorrectWord(String word){
 		correctWord = word;
 	}
+
+	public void updatePossibleWords(){
+		for (Character greenLetter : greenLetters) {
+			int x = 0;
+			while (x < possibleWords.size()) {
+				if (possibleWords.get(x).charAt(correctWord.indexOf(greenLetter)) == greenLetter) {
+					x++;
+				} else {
+					possibleWords.remove(x);
+				}
+			}
+		}
+		for (Character yellowLetter : yellowLetters) {
+			int y = 0;
+			while (y < possibleWords.size()) {
+				if (possibleWords.get(y).contains("" + yellowLetter)) {
+					y++;
+				} else {
+					possibleWords.remove(y);
+				}
+			}
+		}
+		if (possibleWords.size()<MAX_GUESSES-usedGuesses){
+			m_Controller.hintOff();
+		}
+	}
+
 }
