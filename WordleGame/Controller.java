@@ -11,10 +11,10 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -33,17 +33,7 @@ public class Controller implements Initializable {
 	public int MAX_GUESSES = 6;
 	public int MAX_WORD_LENGTH = 8;
 	public String location = System.getProperty("java.class.path");
-	public Button changeGuessVocabButton;
-	public Button changeAnswerVocabButton;
-	public Label chooseLength;
-	public RadioButton length3;
-	public RadioButton length4;
-	public RadioButton length5;
-	public RadioButton length6;
-	public RadioButton length7;
-	public RadioButton length8;
 	public TextArea hintDisplay;
-	private char[][] inputLetters;
 	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	private int letterIndex = 0;
 	private int wordLength;
@@ -68,20 +58,33 @@ public class Controller implements Initializable {
 	private ScrollPane scrollPaneLetters;
 	@FXML
 	private TextArea userCommonWords;
-
-	private final ToggleGroup group = new ToggleGroup();
 	@FXML
 	private ScrollPane scrollPaneWords;
 	@FXML
 	private Button backButton;
 	@FXML
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
-
 	@FXML
-	private Button changeVocab;
-
+	private Button changeGuessVocabButton;
 	@FXML
-	private Button changeVocabButton;
+	private Button changeAnswerVocabButton;
+	@FXML
+	private final ToggleGroup group = new ToggleGroup();
+	@FXML
+	private Label chooseLength;
+	@FXML
+	private RadioButton length3;
+	@FXML
+	private RadioButton length4;
+	@FXML
+	private RadioButton length5;
+	@FXML
+	private RadioButton length6;
+	@FXML
+	private RadioButton length7;
+	@FXML
+	private RadioButton length8;
+
 	@FXML
 	private Button settingsButton;
 
@@ -191,13 +194,7 @@ public class Controller implements Initializable {
 		hintDisplay.setText(temp);
 		hintOn = false;
 		hintButton.setDisable(true);
-//		System.out.println(c + " is at " + hintIndex);
-//		textFields[usedGuesses][hintIndex].setText(String.valueOf(c));
-//		textFields[usedGuesses][hintIndex].requestFocus();
-//		hintButton.setDisable(true);
-//		textFields[m_GameDriver.getUsedGuesses()][0].requestFocus();
 	}
-
 
 	/**
 	 * Used by GameDriver to tell the display what color to make a keyboard button
@@ -497,7 +494,7 @@ public class Controller implements Initializable {
 					throw new RuntimeException(e);
 				}
 				if (row == 5) {
-					System.out.println("Game Over");
+					showLossScreen();
 				}
 			}
 		});
@@ -515,6 +512,36 @@ public class Controller implements Initializable {
 		}
 	}
 
+	private void showLossScreen() {
+		Stage lossScreen = new Stage();
+		lossScreen.setTitle("Word Not Guessed");
+		Label label = new Label("Word Not Guessed You Lose");
+		Label numGuessed = new Label("Correct Word Was:");
+		Label wordLabel = new Label(m_GameDriver.getCorrectWord());
+		Button newGameButton = new Button("Play Again");
+		Button closeButton = new Button("Close");
+		closeButton.setOnAction(event -> {
+			lossScreen.close();
+		});
+		newGameButton.setOnAction(event -> {
+			playAgain();
+			lossScreen.close();
+		});
+		label.setStyle("-fx-text-fill: white");
+		numGuessed.setStyle("-fx-text-fill: white");
+		wordLabel.setStyle("-fx-text-fill: white");
+		VBox layout= new VBox(10);
+		HBox buttons = new HBox(10);
+		buttons.getChildren().addAll(newGameButton, closeButton);
+		buttons.setAlignment(Pos.CENTER);
+		layout.getChildren().addAll(label, numGuessed, wordLabel, buttons);
+		layout.setAlignment(Pos.CENTER);
+		Scene winScene = new Scene(layout, 300, 250);
+		layout.setStyle("-fx-background-color: black");
+		lossScreen.setScene(winScene);
+		lossScreen.show();
+	}
+
 	public int getWordLength() {
 		return guessDataTable.wordLength;
 	}
@@ -524,7 +551,6 @@ public class Controller implements Initializable {
 	public void adminView() {
 		settingsButton.setVisible(!settingsButton.isVisible());
 	}
-
 
 	@FXML
 	public void changeGuessVocab() {
