@@ -2,7 +2,9 @@ package WordleGame;
 
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -296,11 +298,23 @@ public class GameDriver {
 		Label label = new Label("Word Guessed You Win!");
 		Label numGuessed = new Label("Amount of Guesses:");
 		Label number = new Label (Integer.toString(usedGuesses));
+		Button newGameButton = new Button("Play Again");
+		Button closeButton = new Button("Close");
+		closeButton.setOnAction(event -> {
+			winScreen.close();
+		});
+		newGameButton.setOnAction(event -> {
+			m_Controller.playAgain();
+			winScreen.close();
+		});
 		label.setStyle("-fx-text-fill: white");
 		numGuessed.setStyle("-fx-text-fill: white");
 		number.setStyle("-fx-text-fill: white");
 		VBox layout= new VBox(10);
-		layout.getChildren().addAll(label, numGuessed, number);
+		HBox buttons = new HBox(10);
+		buttons.getChildren().addAll(newGameButton, closeButton);
+		buttons.setAlignment(Pos.CENTER);
+		layout.getChildren().addAll(label, numGuessed, number, buttons);
 		layout.setAlignment(Pos.CENTER);
 		Scene winScene = new Scene(layout, 300, 250);
 		layout.setStyle("-fx-background-color: black");
