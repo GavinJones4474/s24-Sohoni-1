@@ -30,6 +30,8 @@ public class GameDriver {
     private ArrayList<Character> guessedLetters;
     private ArrayList<String> guessedWords;
     private ArrayList<Character> greenLetters;
+	private String wordsFile;
+    public static int MAX_GUESSES = 6;
 	private ArrayList<Character> yellowLetters;
 	private String guessWordsFile;
 	private String answerWordsFile;
@@ -43,6 +45,12 @@ public class GameDriver {
 	public User activeUser;
     private boolean hintUsed = false;
 	private ArrayList<String> possibleWords;
+
+	/**
+	 * Constructor which instantiates all the back-end computation and storage classes
+	 * @param controller the Controller connected to this GameDriver
+	 */
+    public GameDriver(Controller controller) throws IOException{
 
 	/**
 	 * Constructor which instantiates all the back-end computation and storage classes
@@ -145,6 +153,12 @@ public class GameDriver {
 			guessDataTable.letterGuessCounts.put(word.charAt(i),
 					guessDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
+		FileWriter file = new FileWriter(fileLocation+"Resources/userStats.txt");
+		for (int i = 0; i < word.length(); i++) {
+			file.write(word.charAt(i)+ ", ");
+		}
+		file.write(prevLetters + "\n" + word + ", " + prevWords);
+		file.close();
 	}
 	
 	/**
