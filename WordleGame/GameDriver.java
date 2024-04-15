@@ -14,6 +14,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.Scanner;
 
@@ -41,7 +42,7 @@ public class GameDriver {
 	public UserDataTable m_UserDataTable;
 	public User activeUser;
     private boolean hintUsed = false;
-	private ArrayList<String> possibleWords = new ArrayList<>();
+	private ArrayList<String> possibleWords;
 
 	/**
 	 * Constructor which instantiates all the back-end computation and storage classes
@@ -65,7 +66,7 @@ public class GameDriver {
         correctWord = targetWordTable.getRandomWord();
 		m_UserDataTable = new UserDataTable();
 		activeUser = m_UserDataTable.getGuestUser();
-		possibleWords = targetWordTable.words;
+		possibleWords = new ArrayList<>(targetWordTable.getWords());
     }
 
 	public void reset(){
@@ -76,7 +77,7 @@ public class GameDriver {
 		correctWord = targetWordTable.getRandomWord();
 		usedGuesses = 0;
 		hintUsed = false;
-		possibleWords = targetWordTable.words;
+		possibleWords = new ArrayList<>(targetWordTable.getWords());
 	}
 
 	/**
@@ -138,28 +139,12 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	private void addGuessedLetters(String word) throws IOException {
-		String fileLocation = System.getProperty("java.class.path");
-		fileLocation = fileLocation.substring(0,fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/";
 		for (int i = 0; i < word.length(); i++) {
 			guessedLetters.add(word.charAt(i));
 			// Update the letter guess count, and if the word does not exist, add it to the map.
 			guessDataTable.letterGuessCounts.put(word.charAt(i),
 					guessDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
-		Scanner scanner = new Scanner(new File(fileLocation+"Resources/userStats.txt"));
-		String prevLetters = "";
-		String prevWords = "";
-		if(scanner.hasNext()){
-			prevLetters = scanner.nextLine();
-			System.out.println(prevLetters);
-			prevWords = scanner.nextLine();
-		}
-		FileWriter file = new FileWriter(fileLocation+"Resources/userStats.txt");
-		for (int i = 0; i < word.length(); i++) {
-			file.write(word.charAt(i)+ ", ");
-		}
-		file.write(prevLetters + "\n" + word + ", " + prevWords);
-		file.close();
 	}
 	
 	/**
@@ -204,18 +189,6 @@ public class GameDriver {
 				hints.set((int)(Math.random()*hints.size()), correctWord);
 			}
 			m_Controller.addHint(hints);
-//			char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
-//			boolean flag = true;
-//			while (flag){
-//				if(greenLetters.contains(c)){
-//					c = correctWord.charAt((int)(Math.random()*correctWord.length()));
-//				}else{
-//					flag = false;
-//				}
-//			}
-//			greenLetters.add(c);
-//			hintUsed = true;
-//			m_Controller.addHint(c, correctWord.indexOf(c), usedGuesses);
 		}
 	}
 	
@@ -224,7 +197,7 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	private Boolean checkWordIsValid(String word){
-		return guessDataTable.words.contains(word);
+		return guessDataTable.getWords().contains(word);
 	}
 	
 	/**
@@ -273,7 +246,6 @@ public class GameDriver {
 	public void setGuessWordsFile(String newFile){
 		this.guessWordsFile = newFile;
 		guessDataTable.updateFromFile(newFile);
-		//System.out.println(guessDataTable.showWords());
 	}
 	public String getGuessWordsFile(){
 		return guessWordsFile;
@@ -283,7 +255,6 @@ public class GameDriver {
 		this.answerWordsFile = newFile;
 		targetWordTable.updateFromFile(newFile);
 		this.correctWord = targetWordTable.getRandomWord();
-		//System.out.println(targetWordTable.showWords());
 	}
 	public String getAnswerWordsFile(){
 		return answerWordsFile;
@@ -350,6 +321,14 @@ public class GameDriver {
 		if (possibleWords.size()<MAX_GUESSES-usedGuesses){
 			m_Controller.hintOff();
 		}
+	}
+
+	public User getActiveUser(){
+		return activeUser;
+	}
+
+	public HashMap<String, User> getUsers(){
+		return m_UserDataTable.getUsers();
 	}
 
 }

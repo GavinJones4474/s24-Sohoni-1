@@ -20,7 +20,7 @@ public class WordDataTable {
 	// for
 	// each word.
 	public Integer wordLength;
-	public ArrayList<String> words;
+	private ArrayList<String> words;
 	private Controller controller;
 
 	public WordDataTable(Controller controller) {
@@ -45,7 +45,7 @@ public class WordDataTable {
 		// If the file is in the same package as the WordDataTable class, you could also use
 		// `WordDataTable.class.getProtectionDomain().getCodeSource().getLocation().getPath()`
 		// to get the path to the compiled .class files and then append the file name to it.
-		words.clear();
+//		words.clear();
 		//String pathToFile = System.getProperty("user.dir") + "/Resources/" + fileName;
 			try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
 				String line;
@@ -75,4 +75,7 @@ public class WordDataTable {
 			System.out.println(words);
 		}
 
+	public ArrayList<String> getWords() {
+		return words;
+	}
 }

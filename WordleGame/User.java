@@ -88,4 +88,8 @@ public class User {
 		}
 		out.close();
 	}
+
+	public String getUsername(){
+		return username;
+	}
 }
