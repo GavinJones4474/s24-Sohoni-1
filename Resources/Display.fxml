@@ -43,7 +43,7 @@
             <Region minHeight="10" prefHeight="10" />
             <HBox fx:id="bottomRowHBox" alignment="CENTER" spacing="15" />
         </VBox>
-        <HBox alignment="TOP_CENTER" layoutX="100.0" layoutY="400.0" prefHeight="32.0" prefWidth="482.0" spacing="10.0">
+        <HBox fx:id="mainButtons" alignment="TOP_CENTER" layoutX="100.0" layoutY="400.0" prefHeight="32.0" prefWidth="482.0" spacing="10.0">
             <children>
                 <Button fx:id="hintButton" mnemonicParsing="false" onAction="#pressHint" prefHeight="28.0" prefWidth="69.0" text="Hint">
                     <font>
@@ -67,18 +67,24 @@
             </content>
         </ScrollPane>
         <Button fx:id="backButton" layoutX="63.0" layoutY="333.0" mnemonicParsing="false" onAction="#backButton" text="Back" visible="false" />
-        <VBox alignment="CENTER" layoutX="387.0" layoutY="165.0" prefHeight="200.0" prefWidth="119.0" spacing="5.0">
-           <Button fx:id="changeGuessVocabButton" mnemonicParsing="false" onAction="#changeGuessVocab" text="Change Vocabulary" visible="false" />
-           <Button fx:id="changeAnswerVocabButton" mnemonicParsing="false" onAction="#changeAnswerVocab" text="Change Vocabulary" visible="false" />
-            <Label fx:id="chooseLength" text="Choose Word Length" textFill="WHITE" visible="false" />
-            <RadioButton fx:id="length3" onAction="#changeTo3" text="3 letters" textFill="WHITE" visible="false" />
-            <RadioButton fx:id="length4" onAction="#changeTo4" text="4 letters" textFill="WHITE" visible="false" />
-            <RadioButton fx:id="length5" onAction="#changeTo5" text="5 letters" textFill="WHITE" visible="false" />
-            <RadioButton fx:id="length6" onAction="#changeTo6" text="6 letters" textFill="WHITE" visible="false" />
-            <RadioButton fx:id="length7" onAction="#changeTo7" text="7 letters" textFill="WHITE" visible="false" />
-            <RadioButton fx:id="length8" onAction="#changeTo8" text="8 letters" textFill="WHITE" visible="false" />
+        <VBox fx:id="settingsButtons" alignment="CENTER" layoutX="387.0" layoutY="165.0" prefHeight="200.0" prefWidth="119.0" spacing="5.0" visible="false">
+         <Button fx:id="userStatsButton" mnemonicParsing="false" onAction="#userStatsSelect" text="User Stats" />
+           <Button fx:id="changeGuessVocabButton" mnemonicParsing="false" onAction="#changeGuessVocab" text="Change Vocabulary" />
+           <Button fx:id="changeAnswerVocabButton" mnemonicParsing="false" onAction="#changeAnswerVocab" text="Change Vocabulary" />
+            <Label fx:id="chooseLength" text="Choose Word Length" textFill="WHITE" />
+            <RadioButton fx:id="length3" onAction="#changeTo3" text="3 letters" textFill="WHITE" />
+            <RadioButton fx:id="length4" onAction="#changeTo4" text="4 letters" textFill="WHITE" />
+            <RadioButton fx:id="length5" onAction="#changeTo5" text="5 letters" textFill="WHITE" />
+            <RadioButton fx:id="length6" onAction="#changeTo6" text="6 letters" textFill="WHITE" />
+            <RadioButton fx:id="length7" onAction="#changeTo7" text="7 letters" textFill="WHITE" />
+            <RadioButton fx:id="length8" onAction="#changeTo8" text="8 letters" textFill="WHITE" />
         </VBox>
-      <TextArea fx:id="hintDisplay" layoutX="50.0" layoutY="360.0" maxHeight="40.0" prefHeight="40.0" prefWidth="512.0" visible="false" />
+      <TextArea fx:id="hintDisplay" disable="true" layoutX="50.0" layoutY="360.0" maxHeight="40.0" prefHeight="40.0" prefWidth="512.0" visible="false" />
+      <ScrollPane fx:id="userListContainer" layoutX="100.0" layoutY="100.0" prefHeight="200.0" prefWidth="200.0" visible="false">
+         <content>
+            <VBox fx:id="userList" prefHeight="200.0" prefWidth="100.0" />
+         </content></ScrollPane>
+      <Button fx:id="sortButton" layoutX="300.0" layoutY="100.0" mnemonicParsing="false" onAction="#sortLists" text="Sort" visible="false" />
     </children>
     <opaqueInsets>
         <Insets />
