@@ -1,5 +1,6 @@
 package WordleGame;
 
+import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -12,6 +13,8 @@ import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.Duration;
+
 import java.io.IOException;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -38,6 +41,7 @@ public class Controller implements Initializable {
 	public ScrollPane userListContainer;
 	public Button sortButton;
 	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
+	public TextArea popUp;
 	private int letterIndex = 0;
 	private int wordLength;
 	public GameDriver m_GameDriver;
@@ -92,6 +96,8 @@ public class Controller implements Initializable {
 
 	private boolean alphbet = true;
 
+	private boolean popUpShown = false;
+
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
 	 * @throws IOException occurs if there was an error while saving data to the stat storage file
@@ -131,7 +137,7 @@ public class Controller implements Initializable {
 	 */
 	@FXML
 	public void submitGuess() throws IOException {
-		if (m_GameDriver.getUsedGuesses() < GameDriver.MAX_GUESSES) {
+		if (m_GameDriver.getUsedGuesses() < MAX_GUESSES) {
 			StringBuilder guess = new StringBuilder();
 			// Get the current guess row
 			int currentGuessRow = m_GameDriver.getUsedGuesses();
@@ -142,22 +148,16 @@ public class Controller implements Initializable {
 			System.out.println("Guess: " + guess);
 			if (m_GameDriver.guessWord(guess.toString().toLowerCase()) &&
 					!guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
-				if (hardMode.isSelected()) {
-					for (int c = 0; c < wordLength; c++) {
-						textFields[currentGuessRow][c].setText("");
-					}
-				}
 				for (int c = 0; c < wordLength; c++) {
 					textFields[currentGuessRow][c].setMouseTransparent(true);
 					textFields[currentGuessRow][c].setFocusTraversable(false);
-					textFields[currentGuessRow + 1][0].requestFocus();
 				}
 				if (currentGuessRow + 1 < MAX_GUESSES) textFields[currentGuessRow + 1][0].requestFocus();
 				else playAgainButton.requestFocus();
 			}
 			letterIndex = 0;
 			if (guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
-				for (int i = 0; i < 6; i++) {
+				for (int i = 0; i < MAX_GUESSES; i++) {
 					for (int j = 0; j < wordLength; j++) {
 						textFields[i][j].setMouseTransparent(true);
 						textFields[i][j].setFocusTraversable(false);
@@ -165,8 +165,10 @@ public class Controller implements Initializable {
 				}
 			}
 		} else {
+
 			//TODO: Flash active row red when a bad guess is submitted
 		}
+
 	}
 
 	/**
@@ -859,5 +861,68 @@ public class Controller implements Initializable {
 		wordLength = 8;
 		centerGridPane(8);
 		playAgain();
+	}
+
+	public void wiggleAnimation(){
+		for (int i = 0; i < wordLength; i++) {
+			makeWiggleTimeline(textFields[m_GameDriver.getUsedGuesses()][i]).play();
+		}
+	}
+
+	private Timeline makeWiggleTimeline(TextField textField){
+		Timeline timeline = new Timeline(
+				new KeyFrame(Duration.seconds(0), new KeyValue(textField.translateXProperty(), 0)),
+				new KeyFrame(Duration.seconds(0.1), new KeyValue(textField.translateXProperty(), 5)),
+				new KeyFrame(Duration.seconds(0.2), new KeyValue(textField.translateXProperty(), -5)),
+				new KeyFrame(Duration.seconds(0.3), new KeyValue(textField.translateXProperty(), 5)),
+				new KeyFrame(Duration.seconds(0.4), new KeyValue(textField.translateXProperty(), -5)),
+				new KeyFrame(Duration.seconds(0.5), new KeyValue(textField.translateXProperty(), 0))
+		);
+		timeline.setCycleCount(1);
+		return timeline;
+	}
+
+	public void invalidWordDisplay(){
+		popUp.setText("Not in word list");
+		TranslateTransition translateTransition = new TranslateTransition(Duration.seconds(1), popUp);
+		FadeTransition fadeTransition = new FadeTransition(Duration.seconds(1), popUp);
+		popUp.setOpacity(0);
+		if (!popUpShown) {
+			translateTransition.setToY(0);
+			fadeTransition.setToValue(1);
+			translateTransition.play();
+			fadeTransition.play();
+			popUpShown = true;
+			translateTransition.setOnFinished(event -> {
+				translateTransition.stop();
+				fadeTransition.pause();
+				FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), popUp);
+				fadeOut.setToValue(0);
+				fadeOut.play();
+				popUpShown = false;
+			});
+		}
+	}
+
+	public void incorrectLengthDisplay(){
+		popUp.setText("Not enough letters");
+		TranslateTransition translateTransition = new TranslateTransition(Duration.seconds(1), popUp);
+		FadeTransition fadeTransition = new FadeTransition(Duration.seconds(1), popUp);
+		popUp.setOpacity(0);
+		if (!popUpShown) {
+			translateTransition.setToY(0);
+			fadeTransition.setToValue(1);
+			translateTransition.play();
+			fadeTransition.play();
+			popUpShown = true;
+			translateTransition.setOnFinished(event -> {
+				translateTransition.stop();
+				fadeTransition.pause();
+				FadeTransition fadeOut = new FadeTransition(Duration.seconds(1), popUp);
+				fadeOut.setToValue(0);
+				fadeOut.play();
+				popUpShown = false;
+			});
+		}
 	}
 }
