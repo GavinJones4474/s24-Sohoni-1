@@ -1,8 +1,6 @@
+drape
 hello
 green
-jello
-oello
-hello
-brown
-brown
-brown
+porcupine
+prone
+drape
