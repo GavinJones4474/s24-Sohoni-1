@@ -54,6 +54,8 @@
                 <Button fx:id="playAgainButton" mnemonicParsing="false" onAction="#playAgain" prefHeight="28.0" prefWidth="101.0" text="Play Again" />
                 <CheckBox fx:id="adminCheck" layoutX="100.0" layoutY="400.0" mnemonicParsing="false" onAction="#adminView" prefHeight="18.0" prefWidth="88.0" text="Admin" textFill="WHITE" />
                 <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#settings" text="Settings" visible="false" />
+                <CheckBox fx:id="hardMode" mnemonicParsing="false" prefHeight="18.0" prefWidth="112.0"
+                          text="Hard Mode" textFill="WHITE" onAction="#setHardMode" />
             </children>
         </HBox>
         <ScrollPane fx:id="scrollPaneLetters" layoutX="154.0" layoutY="135.0" prefHeight="371.0" prefWidth="146.0" visible="false">
@@ -86,7 +88,4 @@
          </content></ScrollPane>
       <Button fx:id="sortButton" layoutX="300.0" layoutY="100.0" mnemonicParsing="false" onAction="#sortLists" text="Sort" visible="false" />
     </children>
-    <opaqueInsets>
-        <Insets />
-    </opaqueInsets>
 </Pane>

@@ -30,11 +30,11 @@ public class GameDriver {
     private ArrayList<Character> guessedLetters;
     private ArrayList<String> guessedWords;
     private ArrayList<Character> greenLetters;
+	private String wordsFile;
+    public static int MAX_GUESSES = 6;
 	private ArrayList<Character> yellowLetters;
 	private String guessWordsFile;
 	private String answerWordsFile;
-    public int MAX_GUESSES;
-	private String wordsFile;
     private int usedGuesses;
     public Controller m_Controller;
 	public WordDataTable guessDataTable;
@@ -139,12 +139,28 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	private void addGuessedLetters(String word) throws IOException {
+		String fileLocation = System.getProperty("java.class.path");
+		fileLocation = fileLocation.substring(0,fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/";
 		for (int i = 0; i < word.length(); i++) {
 			guessedLetters.add(word.charAt(i));
 			// Update the letter guess count, and if the word does not exist, add it to the map.
 			guessDataTable.letterGuessCounts.put(word.charAt(i),
 					guessDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
+		Scanner scanner = new Scanner(new File(fileLocation+"Resources/userStats.txt"));
+		String prevLetters = "";
+		String prevWords = "";
+		if(scanner.hasNext()){
+			prevLetters = scanner.nextLine();
+			System.out.println(prevLetters);
+			prevWords = scanner.nextLine();
+		}
+		FileWriter file = new FileWriter(fileLocation+"Resources/userStats.txt");
+		for (int i = 0; i < word.length(); i++) {
+			file.write(word.charAt(i)+ ", ");
+		}
+		file.write(prevLetters + "\n" + word + ", " + prevWords);
+		file.close();
 	}
 	
 	/**
