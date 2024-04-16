@@ -58,10 +58,9 @@ public class GameDriver {
 		MAX_GUESSES = controller.MAX_GUESSES;
 		guessDataTable = new WordDataTable(controller);
 		targetWordTable = new WordDataTable(controller);
-		guessWordsFile = System.getProperty("java.class.path");
-		guessWordsFile = guessWordsFile.substring(0, guessWordsFile.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleGuessList.txt";
+		guessWordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleGuessList.txt")).getPath();
         guessDataTable.updateFromFile(guessWordsFile);
-		answerWordsFile = guessWordsFile.substring(0, guessWordsFile.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
+		answerWordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt")).getPath();
 		targetWordTable.updateFromFile(answerWordsFile);
         correctWord = targetWordTable.getRandomWord();
 		m_UserDataTable = new UserDataTable();
@@ -139,15 +138,13 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	private void addGuessedLetters(String word) throws IOException {
-		String fileLocation = System.getProperty("java.class.path");
-		fileLocation = fileLocation.substring(0,fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/";
 		for (int i = 0; i < word.length(); i++) {
 			guessedLetters.add(word.charAt(i));
 			// Update the letter guess count, and if the word does not exist, add it to the map.
 			guessDataTable.letterGuessCounts.put(word.charAt(i),
 					guessDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
-		Scanner scanner = new Scanner(new File(fileLocation+"Resources/userStats.txt"));
+		Scanner scanner = new Scanner(new File(Objects.requireNonNull(getClass().getResource("/Resources/userStats.txt")).getPath()));
 		String prevLetters = "";
 		String prevWords = "";
 		if(scanner.hasNext()){
@@ -155,7 +152,7 @@ public class GameDriver {
 			System.out.println(prevLetters);
 			prevWords = scanner.nextLine();
 		}
-		FileWriter file = new FileWriter(fileLocation+"Resources/userStats.txt");
+		FileWriter file = new FileWriter(Objects.requireNonNull(getClass().getResource("/Resources/userStats.txt")).getPath());
 		for (int i = 0; i < word.length(); i++) {
 			file.write(word.charAt(i)+ ", ");
 		}
