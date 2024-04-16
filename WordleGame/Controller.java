@@ -8,10 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -269,6 +266,7 @@ public class Controller implements Initializable {
 	@Override
 	public void initialize(URL location, ResourceBundle resources) {
 		makeGridPane();
+		centerGridPane(wordLength);
 		length3.setToggleGroup(group);
 		length4.setToggleGroup(group);
 		length5.setToggleGroup(group);
@@ -411,32 +409,12 @@ public class Controller implements Initializable {
 	private void makeGridPane() {
 		gridPane.setPrefHeight(326);
 		gridPane.setPrefWidth(270 + ((3) * 46));
-
-		for (int i = 5; i < MAX_WORD_LENGTH; i++) {
-			ColumnConstraints columnConstraints = new ColumnConstraints();
-			columnConstraints.setPrefWidth(100);
-			gridPane.getColumnConstraints().add(columnConstraints);
-		}
-		fillGridPane();
-
-		if (wordLength == 5) {
-			for (int y = 0; y < MAX_GUESSES; y++) {
-				for (int z = 5; z < MAX_WORD_LENGTH; z++) {
-					textFields[y][z].setVisible(false);
-				}
-			}
-		}
-	}
-
-	private void fillGridPane() {
 		for (int i = 0; i < MAX_GUESSES; i++) {
 			for (int j = 0; j < MAX_WORD_LENGTH; j++) {
 				addTextFields(i, j, textFields);
 			}
 		}
 	}
-
-
 
 	private void addTextFields(int i, int j, TextField[][] textFields) {
 		final int row = i;
@@ -646,6 +624,26 @@ public class Controller implements Initializable {
 			hintOn = false;
 			hintButton.setDisable(true);
 		}
+
+	/**
+	 * Resizes and centers the GridPane based on the new word length.
+	 * @param wordLength - length of the word to resize to.
+	 */
+	private void centerGridPane(int wordLength) {
+		gridPane.getChildren().clear();
+		gridPane.setAlignment(Pos.CENTER);
+		gridPane.getColumnConstraints().clear();
+		for (int cols = 0; cols < wordLength; cols++){
+			ColumnConstraints columnConstraints = new ColumnConstraints();
+			gridPane.getColumnConstraints().add(columnConstraints);
+		}
+		for (int i = 0; i < MAX_GUESSES; i++) {
+			for (int j = 0; j < wordLength; j++) {
+				addTextFields(i, j, textFields);
+
+			}
+		}
+	}
 
 	public void userStatsSelect() {
 		userList.getChildren().clear();
