@@ -18,8 +18,7 @@ public class UserDataTable {
 	 *
 	 */
 	public UserDataTable() throws IOException {
-		String fileLocation = System.getProperty("java.class.path");
-		fileLocation = fileLocation.substring(0,fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/UserData/";
+		String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/")).getPath();
 		File directory = new File(fileLocation);
 		for (File f : Objects.requireNonNull(directory.listFiles())){
 			String username = f.getName();

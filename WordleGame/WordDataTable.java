@@ -5,6 +5,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.Objects;
 
 /**
  * @author stamborskis
@@ -65,8 +66,7 @@ public class WordDataTable {
 			} catch (Exception e) {
 				//System.out.println("Bad file type");
 				System.out.println(e.getMessage());
-				String wordsFile = System.getProperty("java.class.path");
-				wordsFile = wordsFile.substring(0,wordsFile.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
+				String wordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt")).getPath();
 				updateFromFile(wordsFile);
 			}
 		}

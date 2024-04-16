@@ -594,8 +594,7 @@ public class Controller implements Initializable {
 			ArrayList<String> words = new ArrayList<>();
 			ArrayList<Integer> freq = new ArrayList<>();
 			String[] alphabet = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
-			String fileLocation = System.getProperty("java.class.path");
-			fileLocation = fileLocation.substring(0, fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/UserData/"+m_GameDriver.getActiveUser().getUsername()+".txt";
+			String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/"+m_GameDriver.getActiveUser().getUsername()+".txt")).getPath();
 			Scanner scanner = new Scanner(new File(fileLocation));
 			String str = "";
 			for (int i = 0; i < 4; i++) {
@@ -695,8 +694,7 @@ public class Controller implements Initializable {
 		ArrayList<String> words = new ArrayList<>();
 		ArrayList<Integer> freq = new ArrayList<>();
 		String[] alphabet = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
-		String fileLocation = System.getProperty("java.class.path");
-		fileLocation = fileLocation.substring(0, fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/UserData/"+ buttonText +".txt";
+		String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/"+ buttonText +".txt")).getPath();
 		Scanner scanner = new Scanner(new File(fileLocation));
 		String str = "";
 		for (int i = 0; i < 4; i++) {
@@ -724,8 +722,7 @@ public class Controller implements Initializable {
 	public void sortLists() throws FileNotFoundException {
 		String str1 = "";
 		String str = "";
-		String fileLocation = System.getProperty("java.class.path");
-		fileLocation = fileLocation.substring(0, fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/UserData/"+ viewedUser +".txt";
+		String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/"+ viewedUser +".txt")).getPath();
 		Scanner scanner = new Scanner(new File(fileLocation));
 		for (int i = 0; i < 4; i++) {
 			scanner.nextLine();
@@ -809,52 +806,58 @@ public class Controller implements Initializable {
 
 	@FXML
 	private void changeTo3() {
-		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/3letterwords.txt";
+		location = Objects.requireNonNull(getClass().getResource("/Resources/3letterwords.txt")).getPath();
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
-		changeBoardLength(3);
+		wordLength = 3;
+		centerGridPane(3);
 		playAgain();
 	}
 	@FXML
 	private void changeTo4() {
-		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/4letterwords.txt";
+		location = Objects.requireNonNull(getClass().getResource("/Resources/4letterwords.txt")).getPath();
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
-		changeBoardLength(4);
+		wordLength = 4;
+		centerGridPane(4);
 		playAgain();
 	}
 	@FXML
 	private void changeTo5() {
-		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
+		location = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt")).getPath();
 		m_GameDriver.setAnswerWordsFile(location);
-		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleGuessList.txt";
+		location = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleGuessList.txt")).getPath();
 		m_GameDriver.setGuessWordsFile(location);
-		changeBoardLength(5);
+		wordLength = 5;
+		centerGridPane(5);
 		playAgain();
 	}
 	@FXML
 	private void changeTo6() {
-		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/6letterwords.txt";
+		location = Objects.requireNonNull(getClass().getResource("/Resources/6letterwords.txt")).getPath();
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
-		changeBoardLength(6);
+		wordLength = 6;
+		centerGridPane(6);
 		playAgain();
 	}
 	@FXML
 	private void changeTo7() {
-		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/7letterwords.txt";
+		location = Objects.requireNonNull(getClass().getResource("/Resources/7letterwords.txt")).getPath();
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
-		changeBoardLength(7);
+		wordLength = 7;
+		centerGridPane(7);
 		playAgain();
 	}
 
 	@FXML
 	private void changeTo8() {
-		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/8letterwords.txt";
+		location = Objects.requireNonNull(getClass().getResource("/Resources/8letterwords.txt")).getPath();
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
-		changeBoardLength(8);
+		wordLength = 8;
+		centerGridPane(8);
 		playAgain();
 	}
 }
