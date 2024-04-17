@@ -70,10 +70,10 @@
             </content>
         </ScrollPane>
         <Button fx:id="backButton" layoutX="63.0" layoutY="333.0" mnemonicParsing="false" onAction="#backButton" text="Back" visible="false" />
-        <VBox fx:id="settingsButtons" alignment="CENTER" layoutX="387.0" layoutY="165.0" prefHeight="200.0" prefWidth="119.0" spacing="5.0" visible="false">
-         <Button fx:id="userStatsButton" mnemonicParsing="false" onAction="#userStatsSelect" text="User Stats" />
-           <Button fx:id="changeGuessVocabButton" mnemonicParsing="false" onAction="#changeGuessVocab" text="Change Vocabulary" />
-           <Button fx:id="changeAnswerVocabButton" mnemonicParsing="false" onAction="#changeAnswerVocab" text="Change Vocabulary" />
+        <VBox fx:id="settingsButtons" alignment="CENTER" layoutX="333.0" layoutY="165.0" prefHeight="245.0" prefWidth="173.0" spacing="5.0" visible="false">
+         <Button fx:id="userStatsButton" mnemonicParsing="false" onAction="#userStatsSelect" prefWidth="240.0" text="User Stats" />
+           <Button fx:id="changeGuessVocabButton" mnemonicParsing="false" onAction="#changeGuessVocab" prefWidth="240.0" text="Change Valid Vocabulary" />
+           <Button fx:id="changeAnswerVocabButton" mnemonicParsing="false" onAction="#changeAnswerVocab" prefWidth="240.0" text="Change Correct Vocabulary" />
             <Label fx:id="chooseLength" text="Choose Word Length" textFill="WHITE" />
             <RadioButton fx:id="length3" onAction="#changeTo3" text="3 letters" textFill="WHITE" />
             <RadioButton fx:id="length4" onAction="#changeTo4" text="4 letters" textFill="WHITE" />
