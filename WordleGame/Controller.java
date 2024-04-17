@@ -146,8 +146,8 @@ public class Controller implements Initializable {
 	 */
 	@FXML
 	public void removeLetter() {
-		if (m_GameDriver.getUsedGuesses() < MAX_GUESSES && letterIndex > 0) {
-			textFields[m_GameDriver.getUsedGuesses()][--letterIndex].setText("");
+		if (m_GameDriver.getUsedGuesses() < MAX_GUESSES && letterIndex >= 0) {
+			textFields[m_GameDriver.getUsedGuesses()][letterIndex--].setText("");
 			updateFocus();
 		}
 	}
@@ -371,6 +371,7 @@ public class Controller implements Initializable {
 	 */
 	private void updateFocus() {
 		int currentGuessRow = m_GameDriver.getUsedGuesses();
+		if (letterIndex < 0) letterIndex = 0;
 		if (letterIndex < guessDataTable.wordLength) {
 			textFields[currentGuessRow][letterIndex].requestFocus();
 		}else if(letterIndex == guessDataTable.wordLength) {
@@ -644,6 +645,7 @@ public class Controller implements Initializable {
 		resetTimer();
 		hintDisplay.setVisible(false);
 		hintOn = true;
+		letterIndex = 0;
 		hintButton.setDisable(false);
 		m_GameDriver.reset();
 	}
