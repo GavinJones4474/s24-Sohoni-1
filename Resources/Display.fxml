@@ -42,7 +42,8 @@
             <Region minHeight="10" prefHeight="10" />
             <HBox fx:id="bottomRowHBox" alignment="CENTER" spacing="15" />
         </VBox>
-        <HBox fx:id="mainButtons" alignment="TOP_CENTER" layoutX="50.0" layoutY="400.0" prefHeight="32.0" prefWidth="553.0" spacing="10.0">
+        <HBox fx:id="mainButtons" alignment="TOP_CENTER" layoutX="100.0" layoutY="400.0"
+              prefHeight="32.0" prefWidth="530.0" spacing="10.0">
             <children>
                 <Button fx:id="hintButton" mnemonicParsing="false" onAction="#pressHint" prefHeight="28.0" prefWidth="69.0" text="Hint">
                     <font>
@@ -54,6 +55,8 @@
                 <CheckBox fx:id="hardMode" mnemonicParsing="false" onAction="#setHardMode" prefHeight="18.0" prefWidth="88.0" text="Hard Mode" textFill="WHITE" />
                 <CheckBox fx:id="adminCheck" layoutX="100.0" layoutY="400.0" mnemonicParsing="false" onAction="#adminView" prefHeight="18.0" prefWidth="88.0" text="Admin" textFill="WHITE" />
                 <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#settings" text="Settings" visible="false" />
+                <Label fx:id="countdownLabel"  textFill="WHITE" prefHeight="18.0"
+                       prefWidth="145.0" textAlignment="LEFT"/>
             </children>
         </HBox>
         <ScrollPane fx:id="scrollPaneLetters" layoutX="154.0" layoutY="135.0" prefHeight="371.0" prefWidth="146.0" visible="false">
