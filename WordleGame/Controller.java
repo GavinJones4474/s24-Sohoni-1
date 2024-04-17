@@ -1,5 +1,7 @@
 package WordleGame;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -9,7 +11,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.*;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -21,6 +26,7 @@ import java.io.FileNotFoundException;
 import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Holds all the display information and any methods that allow a user to interact with the game
@@ -48,6 +54,7 @@ public class Controller implements Initializable {
 	private TextField[][] textFields;
 	public WordDataTable guessDataTable;
 	public boolean initialized = false;
+    public boolean timerInitialized = false;
 	private LoginPage m_LoginPage;
 	// fx-id variables for gameplay
 	@FXML
@@ -69,8 +76,15 @@ public class Controller implements Initializable {
 	private Button backButton;
 	@FXML
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
+
+	@FXML
+	private Button changeGuessVocabButton;
+	@FXML
+	private Button changeAnswerVocabButton;
 	@FXML
 	private final ToggleGroup group = new ToggleGroup();
+	@FXML
+	private Label chooseLength;
 	@FXML
 	private RadioButton length3;
 	@FXML
@@ -89,6 +103,11 @@ public class Controller implements Initializable {
 
 	@FXML
 	private Button playAgainButton;
+	private Timeline countdownTimer;
+	private Integer countdownTime;
+	@FXML
+	private Label countdownLabel = new Label();
+	
 	FileChooser fileChooser = new FileChooser();
 	private boolean hintOn = true;
 
@@ -148,6 +167,15 @@ public class Controller implements Initializable {
 			System.out.println("Guess: " + guess);
 			if (m_GameDriver.guessWord(guess.toString().toLowerCase()) &&
 					!guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
+				if (hardMode.isSelected()) {
+					for (int c = 0; c < wordLength; c++) {
+						textFields[currentGuessRow][c].setText("");
+					}
+				}
+				if (!timerInitialized) {
+					countdownTimer.play();
+					timerInitialized = true;
+				}
 				for (int c = 0; c < wordLength; c++) {
 					textFields[currentGuessRow][c].setMouseTransparent(true);
 					textFields[currentGuessRow][c].setFocusTraversable(false);
@@ -164,11 +192,7 @@ public class Controller implements Initializable {
 					}
 				}
 			}
-		} else {
-
-			//TODO: Flash active row red when a bad guess is submitted
 		}
-
 	}
 
 	/**
@@ -309,6 +333,10 @@ public class Controller implements Initializable {
 			}
 		});
 		bottomRowHBox.getChildren().add(enterButton);
+		
+		initializeTimer(); // Initialize the countdown timer
+		countdownLabel.setText("Time left: " + (countdownTime+1) + " seconds"); // setting the
+		// initial countdown label time
 	}
 
 	/**
@@ -491,6 +519,8 @@ public class Controller implements Initializable {
 		Label wordLabel = new Label(m_GameDriver.getCorrectWord());
 		Button newGameButton = new Button("Play Again");
 		Button closeButton = new Button("Close");
+        Label Time = new Label("Time Took: " + (30 - countdownTime) + " seconds");
+		countdownTimer.stop();
 		closeButton.setOnAction(event -> {
 			lossScreen.close();
 		});
@@ -501,11 +531,12 @@ public class Controller implements Initializable {
 		label.setStyle("-fx-text-fill: white");
 		numGuessed.setStyle("-fx-text-fill: white");
 		wordLabel.setStyle("-fx-text-fill: white");
+		Time.setStyle("-fx-text-fill: white");
 		VBox layout= new VBox(10);
 		HBox buttons = new HBox(10);
 		buttons.getChildren().addAll(newGameButton, closeButton);
 		buttons.setAlignment(Pos.CENTER);
-		layout.getChildren().addAll(label, numGuessed, wordLabel, buttons);
+		layout.getChildren().addAll(label, numGuessed, wordLabel,Time, buttons);
 		layout.setAlignment(Pos.CENTER);
 		Scene winScene = new Scene(layout, 300, 250);
 		layout.setStyle("-fx-background-color: black");
@@ -538,7 +569,39 @@ public class Controller implements Initializable {
 	public int getWordLength() {
 		return guessDataTable.wordLength;
 	}
-
+	// Initialize the countdown timer
+	private void initializeTimer() {
+		countdownTime = 29; // 30 seconds countdown
+		countdownTimer = new Timeline(new KeyFrame(Duration.seconds(1), e -> updateCountdown()));
+		countdownTimer.setCycleCount(Timeline.INDEFINITE);
+	}
+	
+	private void resetTimer() {
+		if (countdownTimer != null) {
+			countdownTimer.stop(); // Stop the current timer
+		}
+		timerInitialized = false;
+		countdownTime = 30; // Reset the countdown time to 30 seconds
+		countdownLabel.setText("Time left: 30 seconds"); // Reset the label
+	}
+	
+	
+	private void updateCountdown() {
+		if (countdownTime > 0) {
+			if (countdownTime == 1) {
+				countdownLabel.setText("Time left: " + countdownTime + " second");
+			} else {
+				countdownLabel.setText("Time left: " + countdownTime + " seconds");
+			}
+			countdownTime--;
+		} else {
+			showLossScreen();
+			countdownTimer.stop();
+			countdownLabel.setText("Time's up!");
+		}
+	}
+	
+	
 	@FXML
 	public void adminView(){
 		settingsButton.setVisible(!settingsButton.isVisible());
@@ -568,6 +631,7 @@ public class Controller implements Initializable {
 			button.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		}
 		textFields[0][0].requestFocus();
+		resetTimer();
 		hintDisplay.setVisible(false);
 		hintOn = true;
 		hintButton.setDisable(false);
