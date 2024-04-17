@@ -19,14 +19,13 @@ import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-
 import java.io.IOException;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.concurrent.TimeUnit;
+//import java.util.concurrent.TimeUnit;
 
 /**
  * Holds all the display information and any methods that allow a user to interact with the game
@@ -107,7 +106,7 @@ public class Controller implements Initializable {
 	private Integer countdownTime;
 	@FXML
 	private Label countdownLabel = new Label();
-	
+
 	FileChooser fileChooser = new FileChooser();
 	private boolean hintOn = true;
 
@@ -116,6 +115,8 @@ public class Controller implements Initializable {
 	private boolean alphbet = true;
 
 	private boolean popUpShown = false;
+
+	private boolean wordGuessed = false;
 
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
@@ -185,6 +186,8 @@ public class Controller implements Initializable {
 			}
 			letterIndex = 0;
 			if (guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
+				wordGuessed = true;
+				countdownTimer.stop();
 				for (int i = 0; i < MAX_GUESSES; i++) {
 					for (int j = 0; j < wordLength; j++) {
 						textFields[i][j].setMouseTransparent(true);
@@ -333,7 +336,7 @@ public class Controller implements Initializable {
 			}
 		});
 		bottomRowHBox.getChildren().add(enterButton);
-		
+
 		initializeTimer(); // Initialize the countdown timer
 		countdownLabel.setText("Time left: " + (countdownTime+1) + " seconds"); // setting the
 		// initial countdown label time
@@ -352,6 +355,7 @@ public class Controller implements Initializable {
 			button.setFont(Font.font(16));
 			button.setOnAction(event -> {
 				inputLetter(button.getText()); // Use the centralized input method
+				updateFocus();
 			});
 			hbox.getChildren().add(button);
 			keyBoardButtons.add(button);
@@ -369,6 +373,8 @@ public class Controller implements Initializable {
 		int currentGuessRow = m_GameDriver.getUsedGuesses();
 		if (letterIndex < guessDataTable.wordLength) {
 			textFields[currentGuessRow][letterIndex].requestFocus();
+		}else if(letterIndex == guessDataTable.wordLength) {
+			textFields[currentGuessRow][letterIndex - 1].requestFocus();
 		}
 	}
 
@@ -475,10 +481,12 @@ public class Controller implements Initializable {
 				if (col > 0) {
 					textFields[row][col - 1].requestFocus();
 					textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
+					letterIndex--;
 				} else {
 					textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
 				}
 			} else if (col < wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
+				letterIndex++;
 				textFields[row][col + 1].requestFocus();
 				textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 			} else if (col == wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
@@ -492,9 +500,11 @@ public class Controller implements Initializable {
 				} catch (IOException e) {
 					throw new RuntimeException(e);
 				}
-				if (row == 5) {
+				if (row == 5 && !wordGuessed) {
 					showLossScreen();
 				}
+			} else if (event.getCode() == KeyCode.TAB) {
+				updateFocus();
 			}
 		});
 
@@ -575,7 +585,7 @@ public class Controller implements Initializable {
 		countdownTimer = new Timeline(new KeyFrame(Duration.seconds(1), e -> updateCountdown()));
 		countdownTimer.setCycleCount(Timeline.INDEFINITE);
 	}
-	
+
 	private void resetTimer() {
 		if (countdownTimer != null) {
 			countdownTimer.stop(); // Stop the current timer
@@ -584,8 +594,8 @@ public class Controller implements Initializable {
 		countdownTime = 30; // Reset the countdown time to 30 seconds
 		countdownLabel.setText("Time left: 30 seconds"); // Reset the label
 	}
-	
-	
+
+
 	private void updateCountdown() {
 		if (countdownTime > 0) {
 			if (countdownTime == 1) {
@@ -600,8 +610,8 @@ public class Controller implements Initializable {
 			countdownLabel.setText("Time's up!");
 		}
 	}
-	
-	
+
+
 	@FXML
 	public void adminView(){
 		settingsButton.setVisible(!settingsButton.isVisible());
