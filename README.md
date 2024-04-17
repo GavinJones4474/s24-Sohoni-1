@@ -22,12 +22,11 @@ Developers: Mazen Hamid, Rossi Doyle, Samuel Stamborski, Gavin Jones
 Open Source, MIT License
 
 ## Known Defects
-Keyboard does not hide on stats page
-Delete key moves cursur back 
-Program breaks when word length is changed in the middle of a game (Should start a new game)
-Program breaks when word file is changed to one containing words of multiple lengths
-Hint does not reset when play again is hit 
-Sometimes using the hint makes you unable to type other letters
+- Delete key moves cursur back
+- Program breaks when word file is changed to one containing words of multiple lengths
+- When user right clicks, they are unable to enter letters
+- Game does not stop when login screen is closed
+
 
 ## Project status
 Currently in developement.
