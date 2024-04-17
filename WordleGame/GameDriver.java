@@ -151,7 +151,7 @@ public class GameDriver {
 		String prevWords = "";
 		if(scanner.hasNext()){
 			prevLetters = scanner.nextLine();
-			System.out.println(prevLetters);
+			//System.out.println(prevLetters);
 			prevWords = scanner.nextLine();
 		}
 		FileWriter file = new FileWriter(Objects.requireNonNull(getClass().getResource("/Resources/userStats.txt")).getPath());
