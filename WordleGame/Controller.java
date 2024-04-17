@@ -47,6 +47,7 @@ public class Controller implements Initializable {
 	public Button sortButton;
 	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	public TextArea popUp;
+	public TextArea averageGuess;
 	private int letterIndex = 0;
 	private int wordLength;
 	public GameDriver m_GameDriver;
@@ -440,6 +441,7 @@ public class Controller implements Initializable {
 		bottomRowHBox.setVisible(true);
 		userListContainer.setVisible(false);
 		sortButton.setVisible(false);
+		averageGuess.setVisible(false);
 		updateFocus();
 	}
 
@@ -675,9 +677,12 @@ public class Controller implements Initializable {
 			String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/"+m_GameDriver.getActiveUser().getUsername()+".txt")).getPath();
 			Scanner scanner = new Scanner(new File(fileLocation));
 			String str = "";
-			for (int i = 0; i < 4; i++) {
-				scanner.nextLine();
-			}
+			scanner.nextLine();
+			scanner.nextLine();
+			double numGuesses = Double.parseDouble(scanner.nextLine());
+			double numGames = Double.parseDouble(scanner.nextLine());
+			averageGuess.setText("Average Guess: " + numGuesses/numGames);
+			averageGuess.setVisible(true);
 			for (String s : alphabet) {
 				str = str + s + ": " + scanner.next() + "\n";
 			}
