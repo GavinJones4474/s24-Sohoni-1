@@ -22,7 +22,7 @@ Developers: Mazen Hamid, Rossi Doyle, Samuel Stamborski, Gavin Jones
 Open Source, MIT License
 
 ## Known Defects
-- Delete key moves cursur back
+- Delete key moves cursor back
 - Program breaks when word file is changed to one containing words of multiple lengths
 - When user right clicks, they are unable to enter letters
 - Game does not stop when login screen is closed
