@@ -227,7 +227,6 @@ public class Controller implements Initializable {
 		updateFocus();
 	}
 
-
 	/**
 	 * Used by GameDriver to tell the display what color to make a keyboard button
 	 * @param letter the letter of the button to be updated
@@ -633,8 +632,8 @@ public class Controller implements Initializable {
 	}
 
 	@FXML
-	public void playAgain(){
-		for (int i = 0; i < 6; i++) {
+	public void playAgain() {
+		for (int i = 0; i < MAX_GUESSES; i++) {
 			for (int j = 0; j < textFields[i].length; j++) {
 				textFields[i][j].setText("");
 				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
@@ -702,10 +701,10 @@ public class Controller implements Initializable {
 			userCommonWords.setText(str1);
 		}
 
-		public void hintOff(){
-			hintOn = false;
-			hintButton.setDisable(true);
-		}
+	public void hintOff(){
+		hintOn = false;
+		hintButton.setDisable(true);
+	}
 
 	/**
 	 * Resizes and centers the GridPane based on the new word length.
