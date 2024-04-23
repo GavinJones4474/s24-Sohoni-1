@@ -1,6 +1,9 @@
 package WordleGame;
 
 import java.io.*;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Objects;
 
@@ -18,28 +21,39 @@ public class UserDataTable {
 	 *
 	 */
 	public UserDataTable() throws IOException {
-		String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/")).getPath();
-		File directory = new File(fileLocation);
-		for (File f : Objects.requireNonNull(directory.listFiles())){
-			String username = f.getName();
-			username = username.substring(0, username.length()-4);
-			BufferedReader in = new BufferedReader(new FileReader(f));
-			User newUser = new User(username, in.readLine());
-			users.put(username, newUser);
-			newUser.userType = in.readLine();
-			newUser.guessCount = Integer.parseInt(in.readLine());
-			newUser.gameCount = Integer.parseInt(in.readLine());
-			String[] characterCounts = in.readLine().split(" ");
-			for (int i=0; i<26; ++i){
-				newUser.guessedLetters[i] = Integer.parseInt(characterCounts[i]);
+		String pathString = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/";
+		if (Files.exists(Path.of(pathString))) {
+			File directory = new File(pathString);
+			for (File f : directory.listFiles()) {
+				String username = f.getName();
+				username = username.substring(0, username.length() - 4);
+				BufferedReader in = new BufferedReader(new FileReader(f));
+				User newUser = new User(username, in.readLine());
+				users.put(username, newUser);
+				newUser.userType = in.readLine();
+				newUser.guessCount = Integer.parseInt(in.readLine());
+				newUser.gameCount = Integer.parseInt(in.readLine());
+				String[] characterCounts = in.readLine().split(" ");
+				for (int i = 0; i < 26; ++i) {
+					newUser.guessedLetters[i] = Integer.parseInt(characterCounts[i]);
+				}
+				int wordsToRead = Integer.parseInt(in.readLine());
+				for (int i = 0; i < wordsToRead; ++i) {
+					String[] wordData = in.readLine().split(" ");
+					newUser.guessedWords.put(wordData[0], Integer.parseInt(wordData[1]));
+				}
 			}
-			int wordsToRead = Integer.parseInt(in.readLine());
-			for (int i=0; i<wordsToRead; ++i){
-				String[] wordData = in.readLine().split(" ");
-				newUser.guessedWords.put(wordData[0], Integer.parseInt(wordData[1]));
+			if (users.containsKey("Guest")) guestUser = users.get("Guest");
+			else {
+				guestUser = new User("Guest", "Guest");
+				users.put("Guest", guestUser);
+				guestUser.saveData();
 			}
+		} else {
+			guestUser = new User("Guest", "Guest");
+			users.put("Guest", guestUser);
+			guestUser.saveData();
 		}
-		if (users.containsKey("Guest")) guestUser=users.get("Guest"); else guestUser = new User("Guest", "Guest");
 	}
 
 	/**

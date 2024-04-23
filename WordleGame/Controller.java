@@ -22,6 +22,7 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -36,9 +37,10 @@ import java.util.stream.Collectors;
 public class Controller implements Initializable {
 
 	// internal variables
-	public int MAX_GUESSES = 6;
-	public int MAX_WORD_LENGTH = 8;
-	public String location = System.getProperty("java.class.path");
+	public static final int MAX_GUESSES = 6;
+	public static final int MAX_WORD_LENGTH = 8;
+	public static final int TIMER_INITIAL_VALUE = 60;
+	public URL location;
 	public TextArea hintDisplay;
 	public VBox settingsButtons;
 	public HBox mainButtons;
@@ -76,7 +78,6 @@ public class Controller implements Initializable {
 	private Button backButton;
 	@FXML
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
-
 	@FXML
 	private Button changeGuessVocabButton;
 	@FXML
@@ -97,26 +98,19 @@ public class Controller implements Initializable {
 	private RadioButton length7;
 	@FXML
 	private RadioButton length8;
-
 	@FXML
 	private Button settingsButton;
-
 	@FXML
 	private Button playAgainButton;
 	private Timeline countdownTimer;
 	private Integer countdownTime;
 	@FXML
 	private Label countdownLabel = new Label();
-
 	FileChooser fileChooser = new FileChooser();
 	private boolean hintOn = true;
-
 	private String viewedUser;
-
 	private boolean alphbet = true;
-
 	private boolean popUpShown = false;
-
 	private boolean wordGuessed = false;
 
 	/**
@@ -523,7 +517,7 @@ public class Controller implements Initializable {
 		}
 	}
 
-	private void showLossScreen() {
+	public void showLossScreen() {
 		Stage lossScreen = new Stage();
 		lossScreen.setTitle("Word Not Guessed");
 		Label label = new Label("Word Not Guessed You Lose");
@@ -531,9 +525,10 @@ public class Controller implements Initializable {
 		Label wordLabel = new Label(m_GameDriver.getCorrectWord());
 		Button newGameButton = new Button("Play Again");
 		Button closeButton = new Button("Close");
-        Label Time = new Label("Time Took: " + (30 - countdownTime) + " seconds");
+        Label Time = new Label("Time Took: " + (TIMER_INITIAL_VALUE - countdownTime) + " seconds");
 		countdownTimer.stop();
 		closeButton.setOnAction(event -> {
+			m_GameDriver.activeUser.saveData();
 			lossScreen.close();
 		});
 		newGameButton.setOnAction(event -> {
@@ -557,24 +552,22 @@ public class Controller implements Initializable {
 	}
 
 	@FXML
-	public void changeGuessVocab() {
+	public void changeGuessVocab() throws MalformedURLException {
 		fileChooser.setTitle("Open Resource File");
-		File file = fileChooser.showOpenDialog(null);
+		URL file = fileChooser.showOpenDialog(null).toURL();
 		if (file != null) {
-			String temp = file.getPath();
 			System.out.println(file);
-			guessDataTable.updateFromFile(temp);
+			guessDataTable.updateFromFile(file);
 		}
 	}
 
 	@FXML
-	public void changeAnswerVocab() {
+	public void changeAnswerVocab() throws MalformedURLException {
 		fileChooser.setTitle("Open Resource File");
-		File file = fileChooser.showOpenDialog(null);
+		URL file = fileChooser.showOpenDialog(null).toURL();
 		if (file != null) {
-			String temp = file.getPath();
 			System.out.println(file);
-			m_GameDriver.targetWordTable.updateFromFile(temp);
+			m_GameDriver.targetWordTable.updateFromFile(file);
 		}
 	}
 
@@ -583,7 +576,7 @@ public class Controller implements Initializable {
 	}
 	// Initialize the countdown timer
 	private void initializeTimer() {
-		countdownTime = 29; // 30 seconds countdown
+		countdownTime = TIMER_INITIAL_VALUE-1; // Countdown
 		countdownTimer = new Timeline(new KeyFrame(Duration.seconds(1), e -> updateCountdown()));
 		countdownTimer.setCycleCount(Timeline.INDEFINITE);
 	}
@@ -593,8 +586,8 @@ public class Controller implements Initializable {
 			countdownTimer.stop(); // Stop the current timer
 		}
 		timerInitialized = false;
-		countdownTime = 30; // Reset the countdown time to 30 seconds
-		countdownLabel.setText("Time left: 30 seconds"); // Reset the label
+		countdownTime = TIMER_INITIAL_VALUE; // Reset the countdown time
+		countdownLabel.setText("Time left: "+TIMER_INITIAL_VALUE+" seconds"); // Reset the label
 	}
 
 
@@ -652,7 +645,6 @@ public class Controller implements Initializable {
 	}
 		/**
 		 * Assembles the stats page information, then takes away the game view and pulls up the stats page
-		 * @throws FileNotFoundException occurs if there is an error while parsing the stat storage file
 		 */
 		@FXML
 		public void viewStats() throws FileNotFoundException {
@@ -673,7 +665,7 @@ public class Controller implements Initializable {
 			ArrayList<String> words = new ArrayList<>();
 			ArrayList<Integer> freq = new ArrayList<>();
 			String[] alphabet = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
-			String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/"+m_GameDriver.getActiveUser().getUsername()+".txt")).getPath();
+			String fileLocation = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/"+m_GameDriver.getActiveUser().getUsername()+".txt";
 			Scanner scanner = new Scanner(new File(fileLocation));
 			String str = "";
 			scanner.nextLine();
@@ -776,7 +768,7 @@ public class Controller implements Initializable {
 		ArrayList<String> words = new ArrayList<>();
 		ArrayList<Integer> freq = new ArrayList<>();
 		String[] alphabet = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
-		String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/"+ buttonText +".txt")).getPath();
+		String fileLocation = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/"+buttonText+".txt";
 		Scanner scanner = new Scanner(new File(fileLocation));
 		String str = "";
 		for (int i = 0; i < 4; i++) {
@@ -888,7 +880,7 @@ public class Controller implements Initializable {
 
 	@FXML
 	private void changeTo3() {
-		location = Objects.requireNonNull(getClass().getResource("/Resources/3letterwords.txt")).getPath();
+		location = Objects.requireNonNull(getClass().getResource("/Resources/3letterwords.txt"));
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
 		wordLength = 3;
@@ -897,7 +889,7 @@ public class Controller implements Initializable {
 	}
 	@FXML
 	private void changeTo4() {
-		location = Objects.requireNonNull(getClass().getResource("/Resources/4letterwords.txt")).getPath();
+		location = Objects.requireNonNull(getClass().getResource("/Resources/4letterwords.txt"));
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
 		wordLength = 4;
@@ -906,9 +898,9 @@ public class Controller implements Initializable {
 	}
 	@FXML
 	private void changeTo5() {
-		location = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt")).getPath();
+		location = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt"));
 		m_GameDriver.setAnswerWordsFile(location);
-		location = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleGuessList.txt")).getPath();
+		location = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleGuessList.txt"));
 		m_GameDriver.setGuessWordsFile(location);
 		wordLength = 5;
 		centerGridPane(5);
@@ -916,7 +908,7 @@ public class Controller implements Initializable {
 	}
 	@FXML
 	private void changeTo6() {
-		location = Objects.requireNonNull(getClass().getResource("/Resources/6letterwords.txt")).getPath();
+		location = Objects.requireNonNull(getClass().getResource("/Resources/6letterwords.txt"));
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
 		wordLength = 6;
@@ -925,7 +917,7 @@ public class Controller implements Initializable {
 	}
 	@FXML
 	private void changeTo7() {
-		location = Objects.requireNonNull(getClass().getResource("/Resources/7letterwords.txt")).getPath();
+		location = Objects.requireNonNull(getClass().getResource("/Resources/7letterwords.txt"));
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
 		wordLength = 7;
@@ -935,7 +927,7 @@ public class Controller implements Initializable {
 
 	@FXML
 	private void changeTo8() {
-		location = Objects.requireNonNull(getClass().getResource("/Resources/8letterwords.txt")).getPath();
+		location = Objects.requireNonNull(getClass().getResource("/Resources/8letterwords.txt"));
 		m_GameDriver.setGuessWordsFile(location);
 		m_GameDriver.setAnswerWordsFile(location);
 		wordLength = 8;
