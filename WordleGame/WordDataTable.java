@@ -1,11 +1,13 @@
 package WordleGame;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Objects;
+import java.util.Scanner;
 
 /**
  * @author stamborskis
@@ -40,7 +42,7 @@ public class WordDataTable {
 	 *
 	 * @param fileName The classpath to the file to read from.
 	 */
-	public void updateFromFile(String fileName) {
+	public void updateFromFile(URL fileName) {
 		words = new ArrayList<>();
 		// The path should be relative to the project root if running from an IDE like IntelliJ.
 		// If the file is in the same package as the WordDataTable class, you could also use
@@ -48,10 +50,10 @@ public class WordDataTable {
 		// to get the path to the compiled .class files and then append the file name to it.
 //		words.clear();
 		//String pathToFile = System.getProperty("user.dir") + "/Resources/" + fileName;
-			try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+			try (Scanner reader = new Scanner(fileName.openStream())) {
 				String line;
-				while ((line = reader.readLine()) != null) {
-					line = line.trim();
+				while (reader.hasNextLine()) {
+					line = reader.nextLine().trim();
 					wordLength = line.length();
 					if (!line.isEmpty() && !line.contains(" ")) {
 						words.add(line.toLowerCase());
@@ -66,7 +68,7 @@ public class WordDataTable {
 			} catch (Exception e) {
 				//System.out.println("Bad file type");
 				System.out.println(e.getMessage());
-				String wordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt")).getPath();
+				URL wordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt"));
 				updateFromFile(wordsFile);
 			}
 		}

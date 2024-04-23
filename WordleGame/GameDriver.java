@@ -13,6 +13,9 @@ import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
@@ -33,8 +36,8 @@ public class GameDriver {
 	private String wordsFile;
     public static int MAX_GUESSES = 6;
 	private ArrayList<Character> yellowLetters;
-	private String guessWordsFile;
-	private String answerWordsFile;
+	private URL guessWordsFile;
+	private URL answerWordsFile;
     private int usedGuesses;
     public Controller m_Controller;
 	public WordDataTable guessDataTable;
@@ -48,19 +51,19 @@ public class GameDriver {
 	 * Constructor which instantiates all the back-end computation and storage classes
 	 * @param controller the Controller connected to this GameDriver
 	 */
-    public GameDriver(Controller controller) throws IOException{
+    public GameDriver(Controller controller) throws IOException {
         guessedWords = new ArrayList<>();
         guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
 		yellowLetters = new ArrayList<>();
         m_Controller = controller;
 		usedGuesses = 0;
-		MAX_GUESSES = controller.MAX_GUESSES;
+		MAX_GUESSES = Controller.MAX_GUESSES;
 		guessDataTable = new WordDataTable(controller);
 		targetWordTable = new WordDataTable(controller);
-		guessWordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleGuessList.txt")).getPath();
-        guessDataTable.updateFromFile(guessWordsFile);
-		answerWordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt")).getPath();
+		guessWordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleGuessList.txt"));
+		guessDataTable.updateFromFile(guessWordsFile);
+		answerWordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt"));
 		targetWordTable.updateFromFile(answerWordsFile);
         correctWord = targetWordTable.getRandomWord();
 		m_UserDataTable = new UserDataTable();
@@ -68,7 +71,7 @@ public class GameDriver {
 		possibleWords = new ArrayList<>(targetWordTable.getWords());
     }
 
-	public void reset(){
+	public void reset() {
 		guessedWords = new ArrayList<>();
 		guessedLetters = new ArrayList<>();
 		greenLetters = new ArrayList<>();
@@ -77,6 +80,7 @@ public class GameDriver {
 		usedGuesses = 0;
 		hintUsed = false;
 		possibleWords = new ArrayList<>(targetWordTable.getWords());
+		activeUser.saveData();
 	}
 
 	/**
@@ -112,6 +116,7 @@ public class GameDriver {
 				activeUser.addGuess(word, checkWordIsAnswer(word));
 				System.out.println("Word: " + word + " is valid");
 				m_Controller.setRowColors(determineWordColors(word));
+				updatePossibleWords();
 				if (checkWordIsAnswer(word) || usedGuesses >= MAX_GUESSES) activeUser.saveData();
 				if (checkWordIsAnswer(word)) {
 					for (int i = 0; i < word.length(); i++) {
@@ -119,7 +124,6 @@ public class GameDriver {
 					}
 					showWinScreen();
 				}
-				updatePossibleWords();
 				return true;
 			} else {
 				m_Controller.wiggleAnimation();
@@ -146,15 +150,22 @@ public class GameDriver {
 			guessDataTable.letterGuessCounts.put(word.charAt(i),
 					guessDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
-		Scanner scanner = new Scanner(new File(Objects.requireNonNull(getClass().getResource("/Resources/userStats.txt")).getPath()));
 		String prevLetters = "";
 		String prevWords = "";
-		if(scanner.hasNext()){
-			prevLetters = scanner.nextLine();
-			//System.out.println(prevLetters);
-			prevWords = scanner.nextLine();
+		String location = System.getProperty("user.home") + "/AppData/Local/s24-sohoni-1/userStats.txt";
+		if (Files.exists(Path.of(location))) {
+			Scanner scanner = new Scanner(location);
+			if (scanner.hasNext()) {
+				prevLetters = scanner.nextLine();
+				//System.out.println(prevLetters);
+			}
+			if (scanner.hasNext()) {
+				prevWords = scanner.nextLine();
+			}
+		} else {
+			new File(System.getProperty("user.home") + "/AppData/Local/s24-sohoni-1/").mkdirs();
 		}
-		FileWriter file = new FileWriter(Objects.requireNonNull(getClass().getResource("/Resources/userStats.txt")).getPath());
+		FileWriter file = new FileWriter(System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/userStats.txt");
 		for (int i = 0; i < word.length(); i++) {
 			file.write(word.charAt(i)+ ", ");
 		}
@@ -235,7 +246,10 @@ public class GameDriver {
 	 */
 	public boolean createUser(String username, String password) throws FileNotFoundException {
 		User temp = m_UserDataTable.addUser(username, password);
-		if (temp != null) activeUser = temp;
+		if (temp != null) {
+			activeUser = temp;
+			activeUser.saveData();
+		}
 		return temp != null;
 	}
 
@@ -258,20 +272,20 @@ public class GameDriver {
 		return correctWord;
 	}
 
-	public void setGuessWordsFile(String newFile){
+	public void setGuessWordsFile(URL newFile){
 		this.guessWordsFile = newFile;
 		guessDataTable.updateFromFile(newFile);
 	}
-	public String getGuessWordsFile(){
+	public URL getGuessWordsFile(){
 		return guessWordsFile;
 	}
 
-	public void setAnswerWordsFile(String newFile){
+	public void setAnswerWordsFile(URL newFile){
 		this.answerWordsFile = newFile;
 		targetWordTable.updateFromFile(newFile);
 		this.correctWord = targetWordTable.getRandomWord();
 	}
-	public String getAnswerWordsFile(){
+	public URL getAnswerWordsFile(){
 		return answerWordsFile;
 	}
 
