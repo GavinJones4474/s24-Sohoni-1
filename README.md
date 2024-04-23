@@ -22,10 +22,10 @@ Developers: Mazen Hamid, Rossi Doyle, Samuel Stamborski, Gavin Jones
 Open Source, MIT License
 
 ## Known Defects
-- Delete key moves cursor back
+- Delete key operation occasionally dislocates from cursor
+- End screen occasionally does not appear when game ends due to player running out of guesses
 - Program breaks when word file is changed to one containing words of multiple lengths
-- When user right clicks, they are unable to enter letters
-- Game does not stop when login screen is closed
+- Game cannot be closed from login screen
 
 
 ## Project status
