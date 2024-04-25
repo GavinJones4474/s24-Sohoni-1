@@ -65,6 +65,10 @@ public class User {
 		else guessedWords.put(guess, 1);
 	}
 
+	public void addGame(){
+		gameCount++;
+	}
+
     /**
      * Calculates the average amount of guesses it takes a user to guess the word
      * @return - average amount of guesses to guess the word

@@ -26,7 +26,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
-//import java.util.concurrent.TimeUnit;
 
 /**
  * Holds all the display information and any methods that allow a user to interact with the game
@@ -79,13 +78,7 @@ public class Controller implements Initializable {
 	@FXML
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
 	@FXML
-	private Button changeGuessVocabButton;
-	@FXML
-	private Button changeAnswerVocabButton;
-	@FXML
 	private final ToggleGroup group = new ToggleGroup();
-	@FXML
-	private Label chooseLength;
 	@FXML
 	private RadioButton length3;
 	@FXML
@@ -112,6 +105,8 @@ public class Controller implements Initializable {
 	private boolean alphbet = true;
 	private boolean popUpShown = false;
 	private boolean wordGuessed = false;
+
+	private boolean gameOver = false;
 
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
@@ -212,8 +207,8 @@ public class Controller implements Initializable {
 	public void addHint(ArrayList<String> hints) {
 		hintDisplay.setVisible(true);
 		String temp = "";
-		for (int i = 0; i < hints.size(); i++) {
-			temp = temp + " " + hints.get(i);
+		for (String hint : hints) {
+			temp = temp + " " + hint;
 		}
 		hintDisplay.setText(temp);
 		hintOn = false;
@@ -364,12 +359,14 @@ public class Controller implements Initializable {
 	 * correct focus state.
 	 */
 	private void updateFocus() {
-		int currentGuessRow = m_GameDriver.getUsedGuesses();
-		if (letterIndex < 0) letterIndex = 0;
-		if (letterIndex < guessDataTable.wordLength) {
-			textFields[currentGuessRow][letterIndex].requestFocus();
-		}else if(letterIndex == guessDataTable.wordLength) {
-			textFields[currentGuessRow][letterIndex - 1].requestFocus();
+		if(!gameOver){
+			int currentGuessRow = m_GameDriver.getUsedGuesses();
+			if (letterIndex < 0) letterIndex = 0;
+			if (letterIndex < guessDataTable.wordLength) {
+				textFields[currentGuessRow][letterIndex].requestFocus();
+			}else if(letterIndex == guessDataTable.wordLength) {
+				textFields[currentGuessRow][letterIndex - 1].requestFocus();
+			}
 		}
 	}
 
@@ -518,6 +515,9 @@ public class Controller implements Initializable {
 	}
 
 	public void showLossScreen() {
+		gameOver = true;
+		m_GameDriver.activeUser.addGame();
+		m_GameDriver.activeUser.saveData();
 		Stage lossScreen = new Stage();
 		lossScreen.setTitle("Word Not Guessed");
 		Label label = new Label("Word Not Guessed You Lose");
@@ -641,6 +641,8 @@ public class Controller implements Initializable {
 		hintOn = true;
 		letterIndex = 0;
 		hintButton.setDisable(false);
+		gameOver = false;
+		wordGuessed = false;
 		m_GameDriver.reset();
 	}
 		/**
@@ -661,7 +663,6 @@ public class Controller implements Initializable {
 			homeRowHBox.setVisible(false);
 			bottomRowHBox.setVisible(false);
 			hintDisplay.setVisible(false);
-			ArrayList<Character> letters = new ArrayList<>();
 			ArrayList<String> words = new ArrayList<>();
 			ArrayList<Integer> freq = new ArrayList<>();
 			String[] alphabet = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
@@ -672,7 +673,7 @@ public class Controller implements Initializable {
 			scanner.nextLine();
 			double numGuesses = Double.parseDouble(scanner.nextLine());
 			double numGames = Double.parseDouble(scanner.nextLine());
-			averageGuess.setText("Average Guess: " + numGuesses/numGames);
+			averageGuess.setText("Average Guess: " + numGuesses/(numGames));
 			averageGuess.setVisible(true);
 			for (String s : alphabet) {
 				str = str + s + ": " + scanner.next() + "\n";
@@ -746,9 +747,7 @@ public class Controller implements Initializable {
 	}
 
 	private void handleButtonClick(String buttonText) throws FileNotFoundException {
-		// Custom logic for each button
 		System.out.println("Button clicked: " + buttonText);
-		// Add your specific actions here
 		gridPane.setVisible(false);
 		mainButtons.setVisible(false);
 		userCommonLetters.setVisible(true);
@@ -861,21 +860,6 @@ public class Controller implements Initializable {
 		}
 		userCommonLetters.setText(str);
 		userCommonWords.setText(str1);
-	}
-
-	public void changeBoardLength(int newLength) {
-		if (initialized) {
-			if (newLength > 2 && newLength < 9) {
-				wordLength = newLength;
-				gridPane.setPrefWidth(55 * wordLength - 8);
-				gridPane.setLayoutX((658 - 55 * wordLength) / 2.0);
-				for (int j = 0; j < MAX_GUESSES; j++) {
-					for (int i = 0; i < MAX_WORD_LENGTH; i++) {
-						textFields[j][i].setVisible(i < newLength);
-					}
-				}
-			}
-		}
 	}
 
 	@FXML
