@@ -79,13 +79,7 @@ public class Controller implements Initializable {
 	@FXML
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
 	@FXML
-	private Button changeGuessVocabButton;
-	@FXML
-	private Button changeAnswerVocabButton;
-	@FXML
 	private final ToggleGroup group = new ToggleGroup();
-	@FXML
-	private Label chooseLength;
 	@FXML
 	private RadioButton length3;
 	@FXML
@@ -187,6 +181,8 @@ public class Controller implements Initializable {
 					for (int j = 0; j < wordLength; j++) {
 						textFields[i][j].setMouseTransparent(true);
 						textFields[i][j].setFocusTraversable(false);
+						textFields[i][j].setEditable(false);
+						textFields[i][j].setDisable(true);
 					}
 				}
 			}
@@ -603,6 +599,14 @@ public class Controller implements Initializable {
 			showLossScreen();
 			countdownTimer.stop();
 			countdownLabel.setText("Time's up!");
+			for (int i = 0; i < MAX_GUESSES; i++) {
+				for (int j = 0; j < wordLength; j++) {
+					textFields[i][j].setMouseTransparent(true);
+					textFields[i][j].setFocusTraversable(false);
+					textFields[i][j].setEditable(false);
+					textFields[i][j].setDisable(true);
+				}
+			}
 		}
 	}
 
@@ -630,6 +634,8 @@ public class Controller implements Initializable {
 			for (int j = 0; j < textFields[i].length; j++) {
 				textFields[i][j].setText("");
 				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
+				textFields[i][j].setDisable(false);
+				textFields[i][j].setEditable(true);
 			}
 		}
 		for (Button button : keyBoardButtons) {
