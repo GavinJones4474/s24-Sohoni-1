@@ -2,7 +2,9 @@ package WordleGame;
 
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -11,7 +13,11 @@ import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.Scanner;
 
@@ -29,38 +35,52 @@ public class GameDriver {
     private ArrayList<Character> greenLetters;
 	private String wordsFile;
     public static int MAX_GUESSES = 6;
+	private ArrayList<Character> yellowLetters;
+	private URL guessWordsFile;
+	private URL answerWordsFile;
     private int usedGuesses;
     public Controller m_Controller;
-	public WordDataTable m_WordDataTable;
+	public WordDataTable guessDataTable;
+	public WordDataTable targetWordTable;
 	public UserDataTable m_UserDataTable;
 	public User activeUser;
     private boolean hintUsed = false;
+	private ArrayList<String> possibleWords;
 
 	/**
 	 * Constructor which instantiates all the back-end computation and storage classes
 	 * @param controller the Controller connected to this GameDriver
 	 */
-    public GameDriver(Controller controller) throws IOException{
+    public GameDriver(Controller controller) throws IOException {
         guessedWords = new ArrayList<>();
         guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
+		yellowLetters = new ArrayList<>();
         m_Controller = controller;
-		m_WordDataTable = new WordDataTable(controller);
-        usedGuesses = 0;
-		wordsFile = System.getProperty("java.class.path");
-		wordsFile = wordsFile.substring(0,wordsFile.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/WordlePossibleAnswerList.txt";
-        m_WordDataTable.updateFromFile(wordsFile);
-        correctWord = m_WordDataTable.getRandomWord();
+		usedGuesses = 0;
+		MAX_GUESSES = Controller.MAX_GUESSES;
+		guessDataTable = new WordDataTable(controller);
+		targetWordTable = new WordDataTable(controller);
+		guessWordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleGuessList.txt"));
+		guessDataTable.updateFromFile(guessWordsFile);
+		answerWordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt"));
+		targetWordTable.updateFromFile(answerWordsFile);
+        correctWord = targetWordTable.getRandomWord();
 		m_UserDataTable = new UserDataTable();
 		activeUser = m_UserDataTable.getGuestUser();
+		possibleWords = new ArrayList<>(targetWordTable.getWords());
     }
 
-	public void reset(){
+	public void reset() {
 		guessedWords = new ArrayList<>();
 		guessedLetters = new ArrayList<>();
 		greenLetters = new ArrayList<>();
-		correctWord = m_WordDataTable.getRandomWord();
+		yellowLetters = new ArrayList<>();
+		correctWord = targetWordTable.getRandomWord();
 		usedGuesses = 0;
+		hintUsed = false;
+		possibleWords = new ArrayList<>(targetWordTable.getWords());
+		activeUser.saveData();
 	}
 
 	/**
@@ -85,34 +105,37 @@ public class GameDriver {
 	 */
 	public Boolean guessWord(String word) throws IOException {
 		word = word.toLowerCase();
-		if (word.length() == m_WordDataTable.wordLength && usedGuesses < MAX_GUESSES) {
+		if (word.length() == guessDataTable.wordLength && usedGuesses < MAX_GUESSES) {
 			if (checkWordIsValid(word)) {
 				usedGuesses++;
 				guessedWords.add(word);
 				// Update the word guess count, and if the word does not exist, add it to the map.
-				m_WordDataTable.wordGuessCounts.put(word,
-						m_WordDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
+				guessDataTable.wordGuessCounts.put(word,
+						guessDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
 				addGuessedLetters(word);
 				activeUser.addGuess(word, checkWordIsAnswer(word));
 				System.out.println("Word: " + word + " is valid");
+				m_Controller.setRowColors(determineWordColors(word));
+				updatePossibleWords();
 				if (checkWordIsAnswer(word) || usedGuesses >= MAX_GUESSES) activeUser.saveData();
 				if (checkWordIsAnswer(word)) {
 					for (int i = 0; i < word.length(); i++) {
 						greenLetters.add(word.charAt(i));
 					}
 					showWinScreen();
-				} else {
-					m_Controller.setRowColors(determineWordColors(word));
 				}
 				return true;
 			} else {
-				// TODO: Indicate to the user that the word is not in the word list
+				m_Controller.wiggleAnimation();
+				m_Controller.invalidWordDisplay();
 				System.out.println("Word: " + word + " is not in the word list");
 				return false;
 			}
 		}
+		m_Controller.wiggleAnimation();
+		m_Controller.incorrectLengthDisplay();
 		System.out.println("Word: " + word + " is not of correct length");
-		// TODO: Indicate to the user that the word is not of the correct length
+		System.out.println(guessDataTable.wordLength);
 		return false;
 	}
 	
@@ -121,23 +144,28 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	private void addGuessedLetters(String word) throws IOException {
-		String fileLocation = System.getProperty("java.class.path");
-		fileLocation = fileLocation.substring(0,fileLocation.indexOf("s24-sohoni-1")) + "s24-sohoni-1/";
 		for (int i = 0; i < word.length(); i++) {
 			guessedLetters.add(word.charAt(i));
 			// Update the letter guess count, and if the word does not exist, add it to the map.
-			m_WordDataTable.letterGuessCounts.put(word.charAt(i),
-					m_WordDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
+			guessDataTable.letterGuessCounts.put(word.charAt(i),
+					guessDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
 		}
-		Scanner scanner = new Scanner(new File(fileLocation+"Resources/userStats.txt"));
 		String prevLetters = "";
 		String prevWords = "";
-		if(scanner.hasNext()){
-			prevLetters = scanner.nextLine();
-			System.out.println(prevLetters);
-			prevWords = scanner.nextLine();
+		String location = System.getProperty("user.home") + "/AppData/Local/s24-sohoni-1/userStats.txt";
+		if (Files.exists(Path.of(location))) {
+			Scanner scanner = new Scanner(location);
+			if (scanner.hasNext()) {
+				prevLetters = scanner.nextLine();
+				//System.out.println(prevLetters);
+			}
+			if (scanner.hasNext()) {
+				prevWords = scanner.nextLine();
+			}
+		} else {
+			new File(System.getProperty("user.home") + "/AppData/Local/s24-sohoni-1/").mkdirs();
 		}
-		FileWriter file = new FileWriter(fileLocation+"Resources/userStats.txt");
+		FileWriter file = new FileWriter(System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/userStats.txt");
 		for (int i = 0; i < word.length(); i++) {
 			file.write(word.charAt(i)+ ", ");
 		}
@@ -168,6 +196,7 @@ public class GameDriver {
 			if (wordArray[i]!='_' && index!=-1){
 				result[i] = '-';
 				target[index] = '_';
+				yellowLetters.add(wordArray[i]);
 			}
 		}
 		return String.copyValueOf(result);
@@ -178,18 +207,14 @@ public class GameDriver {
 	 */
 	public void giveHintLetter(){
 		if(!hintUsed){
-			char c = correctWord.charAt((int)(Math.random()*correctWord.length()));
-			boolean flag = true;
-			while (flag){
-				if(greenLetters.contains(c)){
-					c = correctWord.charAt((int)(Math.random()*correctWord.length()));
-				}else{
-					flag = false;
-				}
+			ArrayList<String> hints = possibleWords;
+			while (hints.size() > MAX_GUESSES-usedGuesses+1){
+				hints.remove((int)(Math.random()*hints.size()));
 			}
-			greenLetters.add(c);
-			hintUsed = true;
-			m_Controller.addHint(c, correctWord.indexOf(c), usedGuesses);
+			if(!hints.contains(correctWord)){
+				hints.set((int)(Math.random()*hints.size()), correctWord);
+			}
+			m_Controller.addHint(hints);
 		}
 	}
 	
@@ -198,7 +223,7 @@ public class GameDriver {
 	 * @param word The word input by the WordleGame.User.
 	 */
 	private Boolean checkWordIsValid(String word){
-		return m_WordDataTable.words.contains(word);
+		return guessDataTable.getWords().contains(word);
 	}
 	
 	/**
@@ -221,7 +246,10 @@ public class GameDriver {
 	 */
 	public boolean createUser(String username, String password) throws FileNotFoundException {
 		User temp = m_UserDataTable.addUser(username, password);
-		if (temp != null) activeUser = temp;
+		if (temp != null) {
+			activeUser = temp;
+			activeUser.saveData();
+		}
 		return temp != null;
 	}
 
@@ -244,14 +272,21 @@ public class GameDriver {
 		return correctWord;
 	}
 
-	public void setWordsFile(String newFile){
-		this.wordsFile = newFile;
-		m_WordDataTable.updateFromFile(newFile);
-		this.correctWord = m_WordDataTable.getRandomWord();
-		//System.out.println(WordDataTable.showWords());
+	public void setGuessWordsFile(URL newFile){
+		this.guessWordsFile = newFile;
+		guessDataTable.updateFromFile(newFile);
 	}
-	public String getWordsFile(){
-		return wordsFile;
+	public URL getGuessWordsFile(){
+		return guessWordsFile;
+	}
+
+	public void setAnswerWordsFile(URL newFile){
+		this.answerWordsFile = newFile;
+		targetWordTable.updateFromFile(newFile);
+		this.correctWord = targetWordTable.getRandomWord();
+	}
+	public URL getAnswerWordsFile(){
+		return answerWordsFile;
 	}
 
 	/**
@@ -263,11 +298,23 @@ public class GameDriver {
 		Label label = new Label("Word Guessed You Win!");
 		Label numGuessed = new Label("Amount of Guesses:");
 		Label number = new Label (Integer.toString(usedGuesses));
+		Button newGameButton = new Button("Play Again");
+		Button closeButton = new Button("Close");
+		closeButton.setOnAction(event -> {
+			winScreen.close();
+		});
+		newGameButton.setOnAction(event -> {
+			m_Controller.playAgain();
+			winScreen.close();
+		});
 		label.setStyle("-fx-text-fill: white");
 		numGuessed.setStyle("-fx-text-fill: white");
 		number.setStyle("-fx-text-fill: white");
 		VBox layout= new VBox(10);
-		layout.getChildren().addAll(label, numGuessed, number);
+		HBox buttons = new HBox(10);
+		buttons.getChildren().addAll(newGameButton, closeButton);
+		buttons.setAlignment(Pos.CENTER);
+		layout.getChildren().addAll(label, numGuessed, number, buttons);
 		layout.setAlignment(Pos.CENTER);
 		Scene winScene = new Scene(layout, 300, 250);
 		layout.setStyle("-fx-background-color: black");
@@ -278,4 +325,39 @@ public class GameDriver {
 	public void setCorrectWord(String word){
 		correctWord = word;
 	}
+
+	public void updatePossibleWords(){
+		for (Character greenLetter : greenLetters) {
+			int x = 0;
+			while (x < possibleWords.size()) {
+				if (possibleWords.get(x).charAt(correctWord.indexOf(greenLetter)) == greenLetter) {
+					x++;
+				} else {
+					possibleWords.remove(x);
+				}
+			}
+		}
+		for (Character yellowLetter : yellowLetters) {
+			int y = 0;
+			while (y < possibleWords.size()) {
+				if (possibleWords.get(y).contains("" + yellowLetter)) {
+					y++;
+				} else {
+					possibleWords.remove(y);
+				}
+			}
+		}
+		if (possibleWords.size()<MAX_GUESSES-usedGuesses){
+			m_Controller.hintOff();
+		}
+	}
+
+	public User getActiveUser(){
+		return activeUser;
+	}
+
+	public HashMap<String, User> getUsers(){
+		return m_UserDataTable.getUsers();
+	}
+
 }

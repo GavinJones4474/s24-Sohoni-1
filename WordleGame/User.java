@@ -1,7 +1,10 @@
 package WordleGame;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Objects;
 
@@ -70,22 +73,28 @@ public class User {
         return (double) guessCount/gameCount;
     }
 
-	public void saveData() throws FileNotFoundException {
-		String location = System.getProperty("java.class.path");
-		location = location.substring(0,location.indexOf("s24-sohoni-1")) + "s24-sohoni-1/Resources/UserData/"+username+".txt";
-		PrintWriter out = new PrintWriter(location);
-		out.println(password);
-		out.println(userType);
-		out.println(guessCount);
-		out.println(gameCount);
-		for (int i=0; i<26; ++i){
-			out.print(guessedLetters[i]+" ");
+	public void saveData() {
+		String location = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/";
+		if (!Files.exists(Path.of(location))) new File(location).mkdirs();
+		try (PrintWriter out = new PrintWriter(location+username+".txt")) {
+			out.println(password);
+			out.println(userType);
+			out.println(guessCount);
+			out.println(gameCount);
+			for (int i = 0; i < 26; ++i) {
+				out.print(guessedLetters[i] + " ");
+			}
+			out.print("\n");
+			out.println(guessedWords.size());
+			for (String key : guessedWords.keySet()) {
+				out.println(key + " " + guessedWords.get(key));
+			}
+		} catch (FileNotFoundException e) {
+			System.out.println("User data save failed");
 		}
-		out.print("\n");
-		out.println(guessedWords.size());
-		for (String key : guessedWords.keySet()){
-			out.println(key+" "+guessedWords.get(key));
-		}
-		out.close();
+	}
+
+	public String getUsername(){
+		return username;
 	}
 }

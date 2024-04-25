@@ -100,7 +100,7 @@ public class LoginPage {
      */
     @FXML
     public void LogInToAccount() {
-        if (m_GameDriver.loginUser(usernameBox.getText(), passwordBox.getText())){
+        if (m_GameDriver.loginUser(usernameBox.getText(), passwordBox.getText())) {
             userSet = true;
             stage.close();
         } else {
@@ -114,11 +114,16 @@ public class LoginPage {
      */
     @FXML
     public void CreateNewAccount() throws FileNotFoundException {
-        if (m_GameDriver.createUser(usernameBox.getText(), passwordBox.getText())){
-            userSet = true;
-            stage.close();
+        if (usernameBox.getText().matches("[A-Za-z0-9]+")) {
+            if (m_GameDriver.createUser(usernameBox.getText(), passwordBox.getText())){
+                userSet = true;
+                stage.close();
+            } else {
+                badValueLabel.setText("Cannot create an account with this username/password");
+                badValueLabel.setVisible(true);
+            }
         } else {
-            badValueLabel.setText("Cannot create an account with this username/password");
+            badValueLabel.setText("Username must only contain alphanumeric characters");
             badValueLabel.setVisible(true);
         }
     }
