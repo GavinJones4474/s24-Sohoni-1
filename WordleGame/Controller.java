@@ -182,6 +182,8 @@ public class Controller implements Initializable {
 					for (int j = 0; j < wordLength; j++) {
 						textFields[i][j].setMouseTransparent(true);
 						textFields[i][j].setFocusTraversable(false);
+						textFields[i][j].setEditable(false);
+						textFields[i][j].setDisable(true);
 					}
 				}
 			}
@@ -603,6 +605,14 @@ public class Controller implements Initializable {
 			showLossScreen();
 			countdownTimer.stop();
 			countdownLabel.setText("Time's up!");
+			for (int i = 0; i < MAX_GUESSES; i++) {
+				for (int j = 0; j < wordLength; j++) {
+					textFields[i][j].setMouseTransparent(true);
+					textFields[i][j].setFocusTraversable(false);
+					textFields[i][j].setEditable(false);
+					textFields[i][j].setDisable(true);
+				}
+			}
 		}
 	}
 
@@ -630,6 +640,8 @@ public class Controller implements Initializable {
 			for (int j = 0; j < textFields[i].length; j++) {
 				textFields[i][j].setText("");
 				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
+				textFields[i][j].setDisable(false);
+				textFields[i][j].setEditable(true);
 			}
 		}
 		for (Button button : keyBoardButtons) {
