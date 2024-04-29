@@ -108,6 +108,12 @@ public class Controller implements Initializable {
 
 	private boolean gameOver = false;
 
+	private boolean valid = true;
+
+	private boolean gameWon = false;
+
+	Stage lossScreen;
+
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
 	 * @throws IOException occurs if there was an error while saving data to the stat storage file
@@ -158,6 +164,7 @@ public class Controller implements Initializable {
 			System.out.println("Guess: " + guess);
 			if (m_GameDriver.guessWord(guess.toString().toLowerCase()) &&
 					!guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
+				valid = true;
 				if (hardMode.isSelected()) {
 					for (int c = 0; c < wordLength; c++) {
 						textFields[currentGuessRow][c].setText("");
@@ -329,8 +336,7 @@ public class Controller implements Initializable {
 		bottomRowHBox.getChildren().add(enterButton);
 
 		initializeTimer(); // Initialize the countdown timer
-		countdownLabel.setText("Time left: " + (countdownTime+1) + " seconds"); // setting the
-		// initial countdown label time
+		countdownLabel.setText("Time left: " + (countdownTime+1) + " seconds"); // setting the initial countdown label time
 	}
 
 	/**
@@ -462,8 +468,7 @@ public class Controller implements Initializable {
 		textFields[0][0].setMouseTransparent(false);
 		textFields[0][0].setFocusTraversable(true);
 
-		//Adding basic Wordle functionality
-		//Only allows one letter per box
+		//Adding basic Wordle functionality: Only allows one letter per box
 		textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
 			if (newValue.length() > 1) {
 				textFields[row][col].setText(oldValue);
@@ -495,7 +500,7 @@ public class Controller implements Initializable {
 				} catch (IOException e) {
 					throw new RuntimeException(e);
 				}
-				if (row == 5 && !wordGuessed) {
+				if (row == 5 && !wordGuessed && valid) {
 					showLossScreen();
 				}
 			} else if (event.getCode() == KeyCode.TAB) {
@@ -518,9 +523,10 @@ public class Controller implements Initializable {
 
 	public void showLossScreen() {
 		gameOver = true;
+		gameWon = false;
 		m_GameDriver.activeUser.addGame();
 		m_GameDriver.activeUser.saveData();
-		Stage lossScreen = new Stage();
+		lossScreen = new Stage();
 		lossScreen.setTitle("Word Not Guessed");
 		Label label = new Label("Word Not Guessed You Lose");
 		Label numGuessed = new Label("Correct Word Was:");
@@ -592,6 +598,10 @@ public class Controller implements Initializable {
 		countdownLabel.setText("Time left: "+TIMER_INITIAL_VALUE+" seconds"); // Reset the label
 	}
 
+	public void setGameWon(){
+		gameWon = true;
+	}
+
 
 	private void updateCountdown() {
 		if (countdownTime > 0) {
@@ -620,6 +630,7 @@ public class Controller implements Initializable {
 	@FXML
 	public void adminView(){
 		settingsButton.setVisible(!settingsButton.isVisible());
+		updateFocus();
 	}
 
 	@FXML
@@ -655,6 +666,11 @@ public class Controller implements Initializable {
 		hintButton.setDisable(false);
 		gameOver = false;
 		wordGuessed = false;
+		if(gameWon){
+			m_GameDriver.closeWinScreen();
+		}else{
+			lossScreen.close();
+		}
 		m_GameDriver.reset();
 	}
 		/**
@@ -707,7 +723,6 @@ public class Controller implements Initializable {
 		}
 
 	public void hintOff(){
-		hintOn = false;
 		hintButton.setDisable(true);
 	}
 
@@ -807,7 +822,7 @@ public class Controller implements Initializable {
 	public void sortLists() throws FileNotFoundException {
 		String str1 = "";
 		String str = "";
-		String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/"+ viewedUser +".txt")).getPath();
+		String fileLocation = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/"+viewedUser+".txt";
 		Scanner scanner = new Scanner(new File(fileLocation));
 		for (int i = 0; i < 4; i++) {
 			scanner.nextLine();
@@ -951,6 +966,7 @@ public class Controller implements Initializable {
 	}
 
 	public void invalidWordDisplay(){
+		valid = false;
 		popUp.setText("Not in word list");
 		TranslateTransition translateTransition = new TranslateTransition(Duration.seconds(1), popUp);
 		FadeTransition fadeTransition = new FadeTransition(Duration.seconds(1), popUp);

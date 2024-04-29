@@ -143,6 +143,6 @@ public class LoginPage {
      * @param e the event associated with the window closing attempt (unused)
      */
     private void closeWindowEvent(WindowEvent e){
-        if (!userSet) PlayAsGuest();
+        System.exit(1);
     }
 }
