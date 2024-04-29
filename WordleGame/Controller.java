@@ -3,6 +3,8 @@ package WordleGame;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.animation.*;
+import javafx.event.Event;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -95,6 +97,8 @@ public class Controller implements Initializable {
 	private Button settingsButton;
 	@FXML
 	private Button playAgainButton;
+	private Button enterButton;
+	private Button deleteButton;
 	private Timeline countdownTimer;
 	private Integer countdownTime;
 	@FXML
@@ -191,6 +195,11 @@ public class Controller implements Initializable {
 						textFields[i][j].setFocusTraversable(false);
 						textFields[i][j].setEditable(false);
 						textFields[i][j].setDisable(true);
+						for (Button key : keyBoardButtons){
+							key.setDisable(true);
+						}
+						enterButton.setDisable(true);
+						deleteButton.setDisable(true);
 					}
 				}
 			}
@@ -301,6 +310,9 @@ public class Controller implements Initializable {
 		length7.setToggleGroup(group);
 		length8.setToggleGroup(group);
 		length5.setSelected(true);
+
+		hintDisplay.setMouseTransparent(true);
+		popUp.setMouseTransparent(true);
 		//Making the keyboard below
 
 		String[] topRowKeys = "QWERTYUIOP".split("");
@@ -308,7 +320,7 @@ public class Controller implements Initializable {
 		String[] bottomRowKeys = "ZXCVBNM".split("");
 
 		// Adding backspace key
-		Button deleteButton = new Button("Delete");
+		deleteButton = new Button("Delete");
 		deleteButton.setPrefSize(75, 40);
 		deleteButton.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		deleteButton.setFont(Font.font(16));
@@ -322,8 +334,8 @@ public class Controller implements Initializable {
 		createKeyboardRow(bottomRowHBox, bottomRowKeys);
 
 		// Adding enter key
-		Button enterButton = new Button("Enter");
-		enterButton.setPrefSize(60, 40);
+		enterButton = new Button("Enter");
+		enterButton.setPrefSize(61, 40);
 		enterButton.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		enterButton.setFont(Font.font(16));
 		enterButton.setOnAction(event -> {
@@ -475,6 +487,14 @@ public class Controller implements Initializable {
 			}
 		});
 
+		textFields[i][j].addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+			if (event != null){
+				switch (event.getCode()) {
+					case DOWN, UP, LEFT, RIGHT -> event.consume();
+				}
+			}
+		});
+
 		//Moves to next text field after a letter is entered
 		textFields[i][j].setOnKeyPressed(event -> {
 			if (event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE) {
@@ -487,12 +507,12 @@ public class Controller implements Initializable {
 				}
 			} else if (col < wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
 				letterIndex++;
+				textFields[row][col + 1].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 				textFields[row][col + 1].requestFocus();
-				textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 			} else if (col == wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
 				textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 			} else {
-				textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
+				textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 			}
 			if (event.getCode() == KeyCode.ENTER) {
 				try {
@@ -565,7 +585,13 @@ public class Controller implements Initializable {
 		URL file = fileChooser.showOpenDialog(null).toURL();
 		if (file != null) {
 			System.out.println(file);
-			guessDataTable.updateFromFile(file);
+			m_GameDriver.setGuessWordsFile(file);
+			if (wordLength != guessDataTable.wordLength) {
+				wordLength = guessDataTable.wordLength;
+				m_GameDriver.setAnswerWordsFile(file);
+			}
+			centerGridPane(wordLength);
+			playAgain();
 		}
 	}
 
@@ -575,7 +601,13 @@ public class Controller implements Initializable {
 		URL file = fileChooser.showOpenDialog(null).toURL();
 		if (file != null) {
 			System.out.println(file);
-			m_GameDriver.targetWordTable.updateFromFile(file);
+			m_GameDriver.setAnswerWordsFile(file);
+			if (wordLength != m_GameDriver.targetWordTable.wordLength) {
+				wordLength = m_GameDriver.targetWordTable.wordLength;
+				m_GameDriver.setAnswerWordsFile(file);
+			}
+			centerGridPane(wordLength);
+			playAgain();
 		}
 	}
 
@@ -664,6 +696,11 @@ public class Controller implements Initializable {
 		hintOn = true;
 		letterIndex = 0;
 		hintButton.setDisable(false);
+		enterButton.setDisable(false);
+		deleteButton.setDisable(false);
+		for (Button key : keyBoardButtons) {
+			key.setDisable(false);
+		}
 		gameOver = false;
 		wordGuessed = false;
 		if(gameWon){
@@ -672,6 +709,9 @@ public class Controller implements Initializable {
 			lossScreen.close();
 		}
 		m_GameDriver.reset();
+		if (!guessDataTable.getWords().contains(m_GameDriver.getCorrectWord())) {
+			m_GameDriver.setCorrectWord(guessDataTable.getRandomWord());
+		}
 	}
 		/**
 		 * Assembles the stats page information, then takes away the game view and pulls up the stats page
