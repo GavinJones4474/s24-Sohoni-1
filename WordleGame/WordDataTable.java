@@ -16,12 +16,8 @@ import java.util.Scanner;
  */
 public class WordDataTable {
 
-	public HashMap<Character, Integer> letterGuessCounts = new HashMap<>(); // Tracks frequency of each
-	// letter
-	// 'a' to 'z'.
-	public HashMap<String, Integer> wordGuessCounts = new HashMap<>(); // Tracks the number of guesses
-	// for
-	// each word.
+	public HashMap<Character, Integer> letterGuessCounts = new HashMap<>(); // Tracks frequency of each letter 'a' to 'z'.
+	public HashMap<String, Integer> wordGuessCounts = new HashMap<>(); // Tracks the number of guesses for each word.
 	public Integer wordLength;
 	private ArrayList<String> words;
 	private Controller controller;
@@ -44,12 +40,7 @@ public class WordDataTable {
 	 */
 	public void updateFromFile(URL fileName) {
 		words = new ArrayList<>();
-		// The path should be relative to the project root if running from an IDE like IntelliJ.
-		// If the file is in the same package as the WordDataTable class, you could also use
-		// `WordDataTable.class.getProtectionDomain().getCodeSource().getLocation().getPath()`
-		// to get the path to the compiled .class files and then append the file name to it.
-//		words.clear();
-		//String pathToFile = System.getProperty("user.dir") + "/Resources/" + fileName;
+		// The path should be relative to the project root if running from an IDE like IntelliJ
 			try (Scanner reader = new Scanner(fileName.openStream())) {
 				String line;
 				while (reader.hasNextLine()) {
@@ -61,20 +52,14 @@ public class WordDataTable {
 						throw new Exception("Bad file type");
 					}
 				}
-				//controller.changeBoardLength(wordLength);
 			} catch (IOException e) {
 				System.err.println("Error reading from file: " + e.getMessage());
 				e.printStackTrace();
 			} catch (Exception e) {
-				//System.out.println("Bad file type");
 				System.out.println(e.getMessage());
 				URL wordsFile = Objects.requireNonNull(getClass().getResource("/Resources/WordlePossibleAnswerList.txt"));
 				updateFromFile(wordsFile);
 			}
-		}
-
-		public void showWords () {
-			System.out.println(words);
 		}
 
 	public ArrayList<String> getWords() {
