@@ -37,6 +37,17 @@ public class User {
 	 *
 	 * @param username The string to identify the user
 	 * @param password The string to validate the user
+	 */
+	public User(String username, String password, String userType){
+		this.username = username;
+		this.password = password;
+		this.userType = userType;
+	}
+
+	/**
+	 *
+	 * @param username The string to identify the user
+	 * @param password The string to validate the user
 	 * @return if the information is correct
 	 */
 	public boolean confirmLogin(String username, String password) {

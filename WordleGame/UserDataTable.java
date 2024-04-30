@@ -16,6 +16,7 @@ public class UserDataTable {
 
 	private final HashMap<String, User> users = new HashMap<>();
 	private final User guestUser;
+	private final User adminUser;
 
 	/**
 	 *
@@ -49,10 +50,19 @@ public class UserDataTable {
 				users.put("Guest", guestUser);
 				guestUser.saveData();
 			}
+			if(users.containsKey("Admin")) adminUser = users.get("Admin");
+			else{
+				adminUser = new User("Admin", "Admin", "Admin");
+				users.put("Admin", adminUser);
+				adminUser.saveData();
+			}
 		} else {
 			guestUser = new User("Guest", "Guest");
 			users.put("Guest", guestUser);
 			guestUser.saveData();
+			adminUser = new User("Admin", "Admin", "Admin");
+			users.put("Admin", adminUser);
+			adminUser.saveData();
 		}
 	}
 
