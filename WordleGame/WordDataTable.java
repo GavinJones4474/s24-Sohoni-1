@@ -28,7 +28,6 @@ public class WordDataTable {
 
 	public String getRandomWord() {
 		String correctWord = words.get((int) (Math.random() * words.size()));
-		System.out.println(correctWord);
 		wordLength = correctWord.length();
 		return correctWord;
 	}
