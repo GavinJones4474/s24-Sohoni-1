@@ -181,6 +181,7 @@ public class Controller implements Initializable {
 				for (int c = 0; c < wordLength; c++) {
 					textFields[currentGuessRow][c].setMouseTransparent(true);
 					textFields[currentGuessRow][c].setFocusTraversable(false);
+					correctGuessTransition(textFields[currentGuessRow][c]);
 				}
 				if (currentGuessRow + 1 < MAX_GUESSES) textFields[currentGuessRow + 1][0].requestFocus();
 				else playAgainButton.requestFocus();
@@ -655,6 +656,11 @@ public class Controller implements Initializable {
 					textFields[i][j].setDisable(true);
 				}
 			}
+			enterButton.setDisable(true);
+			deleteButton.setDisable(true);
+			for (Button key : keyBoardButtons) {
+				key.setDisable(true);
+			}
 		}
 	}
 
@@ -1048,5 +1054,13 @@ public class Controller implements Initializable {
 				popUpShown = false;
 			});
 		}
+	}
+	public void correctGuessTransition(TextField textField) {
+		RotateTransition rotateTransition = new RotateTransition(new Duration(1000), textField);
+		rotateTransition.setFromAngle(0);
+		rotateTransition.setToAngle(180);
+		rotateTransition.setCycleCount(2);
+		rotateTransition.setAutoReverse(true);
+		rotateTransition.play();
 	}
 }
