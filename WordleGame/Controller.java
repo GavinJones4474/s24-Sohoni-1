@@ -3,8 +3,6 @@ package WordleGame;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.animation.*;
-import javafx.event.Event;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -51,6 +49,7 @@ public class Controller implements Initializable {
 	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	public TextArea popUp;
 	public TextArea averageGuess;
+	public Label wordDisplay;
 	private int letterIndex = 0;
 	private int wordLength;
 	public GameDriver m_GameDriver;
@@ -114,7 +113,7 @@ public class Controller implements Initializable {
 
 	private boolean valid = true;
 
-	private boolean gameWon = false;
+	private int gameWon = 0;
 
 	Stage lossScreen;
 
@@ -349,6 +348,19 @@ public class Controller implements Initializable {
 
 		initializeTimer(); // Initialize the countdown timer
 		countdownLabel.setText("Time left: " + (countdownTime+1) + " seconds"); // setting the initial countdown label time
+
+		String fileLocation = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/"+m_GameDriver.getActiveUser().getUsername()+".txt";
+		Scanner scanner = null;
+		try {
+			scanner = new Scanner(new File(fileLocation));
+		} catch (FileNotFoundException e) {
+			throw new RuntimeException(e);
+		}
+		scanner.nextLine();
+		if(scanner.nextLine().equals("Admin")){
+			settingsButton.setVisible(true);
+		}
+		wordDisplay.setText("Current Word: " + m_GameDriver.getCorrectWord());
 	}
 
 	/**
@@ -452,6 +464,7 @@ public class Controller implements Initializable {
 		userListContainer.setVisible(false);
 		sortButton.setVisible(false);
 		averageGuess.setVisible(false);
+		wordDisplay.setVisible(false);
 		updateFocus();
 	}
 
@@ -543,7 +556,7 @@ public class Controller implements Initializable {
 
 	public void showLossScreen() {
 		gameOver = true;
-		gameWon = false;
+		gameWon = 1;
 		m_GameDriver.activeUser.addGame();
 		m_GameDriver.activeUser.saveData();
 		lossScreen = new Stage();
@@ -631,7 +644,7 @@ public class Controller implements Initializable {
 	}
 
 	public void setGameWon(){
-		gameWon = true;
+		gameWon = 2;
 	}
 
 
@@ -658,13 +671,6 @@ public class Controller implements Initializable {
 		}
 	}
 
-
-	@FXML
-	public void adminView(){
-		settingsButton.setVisible(!settingsButton.isVisible());
-		updateFocus();
-	}
-
 	@FXML
 	public void settings(){
 		mainButtons.setVisible(false);
@@ -675,6 +681,7 @@ public class Controller implements Initializable {
 		homeRowHBox.setVisible(false);
 		bottomRowHBox.setVisible(false);
 		hintDisplay.setVisible(false);
+		wordDisplay.setVisible(true);
 	}
 
 	@FXML
@@ -703,12 +710,14 @@ public class Controller implements Initializable {
 		}
 		gameOver = false;
 		wordGuessed = false;
-		if(gameWon){
+		if(gameWon == 2){
 			m_GameDriver.closeWinScreen();
-		}else{
+		}else if(gameWon == 1){
 			lossScreen.close();
 		}
+		gameWon = 0;
 		m_GameDriver.reset();
+		wordDisplay.setText("Current Word: " + m_GameDriver.getCorrectWord());
 		if (!guessDataTable.getWords().contains(m_GameDriver.getCorrectWord())) {
 			m_GameDriver.setCorrectWord(guessDataTable.getRandomWord());
 		}
@@ -790,10 +799,18 @@ public class Controller implements Initializable {
 		userList.getChildren().clear();
 		settingsButtons.setVisible(false);
 		userListContainer.setVisible(true);
+		wordDisplay.setVisible(false);
+		int sum = 0;
 		HashMap<String, User> users = m_GameDriver.getUsers();
 		for (String key : users.keySet()) {
+			if(key.length()>sum){
+				sum = key.length();
+			}
+		}
+		userListContainer.setPrefWidth(sum * 8);
+		for (String key : users.keySet()) {
 			Button button = createButton(key);
-			button.setPrefWidth(50);
+			button.setMinWidth(sum *8);
 			userList.getChildren().add(button);
 		}
 	}

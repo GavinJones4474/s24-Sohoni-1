@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="612.0" prefWidth="650.0" style="-fx-background-color: black;" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="WordleGame.Controller">
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="612.0" prefWidth="650.0" style="-fx-background-color: black;" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="WordleGame.Controller">
     <children>
         <VBox alignment="CENTER" prefHeight="612.0" prefWidth="650.0" style="-fx-background-color: black;">
             <GridPane fx:id="gridPane" hgap="5.0" maxWidth="450" style="-fx-background-color: black;" vgap="5.0">
@@ -41,7 +52,6 @@
                 <Button mnemonicParsing="false" onAction="#viewStats" prefHeight="28.0" prefWidth="49.0" text="Stats" />
                 <Button fx:id="playAgainButton" mnemonicParsing="false" onAction="#playAgain" prefHeight="28.0" prefWidth="72.0" text="Play Again" />
                 <CheckBox fx:id="hardMode" mnemonicParsing="false" onAction="#setHardMode" prefHeight="18.0" prefWidth="88.0" text="Hard Mode" textFill="WHITE" />
-                <CheckBox layoutX="100.0" layoutY="400.0" mnemonicParsing="false" onAction="#adminView" prefHeight="18.0" prefWidth="59.0" text="Admin" textFill="WHITE" />
                 <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#settings" prefHeight="25.0" prefWidth="61.0" text="Settings" visible="false" />
                 <Label fx:id="countdownLabel" prefHeight="18.0" prefWidth="144.0" textFill="WHITE" />
             </children>
@@ -77,5 +87,6 @@
          </content></ScrollPane>
       <Button fx:id="sortButton" layoutX="300.0" layoutY="100.0" mnemonicParsing="false" onAction="#sortLists" text="Sort" visible="false" />
       <TextArea fx:id="popUp" editable="false" layoutX="250.0" layoutY="25.0" opacity="0.0" prefHeight="40.0" prefWidth="130.0" text="Not enough letters" />
+      <Label fx:id="wordDisplay" focusTraversable="false" layoutX="150.0" layoutY="270.0" text="CorrectWord" textFill="WHITE" visible="false" />
     </children>
 </Pane>
