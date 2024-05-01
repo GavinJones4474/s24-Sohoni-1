@@ -56,18 +56,37 @@
             </content>
         </ScrollPane>
       <TextArea fx:id="averageGuess" editable="false" layoutX="100.0" layoutY="75.0" prefHeight="30.0" prefWidth="130.0" text="Average Guesses: 6" visible="false" />
-        <Button fx:id="backButton" layoutX="63.0" layoutY="333.0" mnemonicParsing="false" onAction="#backButton" style="-fx-cursor: Hand;" text="Back" visible="false" />
-        <VBox fx:id="settingsButtons" alignment="CENTER" layoutX="333.0" layoutY="165.0" prefHeight="245.0" prefWidth="173.0" spacing="5.0" visible="false">
-         <Button mnemonicParsing="false" onAction="#userStatsSelect" prefWidth="240.0" style="-fx-cursor: Hand;" text="User Stats" />
-           <Button mnemonicParsing="false" onAction="#changeGuessVocab" prefWidth="240.0" style="-fx-cursor: Hand;" text="Change Valid Vocabulary" />
-           <Button mnemonicParsing="false" onAction="#changeAnswerVocab" prefWidth="240.0" style="-fx-cursor: Hand;" text="Change Correct Vocabulary" />
+        <Button fx:id="backButton" layoutX="63.0" layoutY="333.0" mnemonicParsing="false" onAction="#backButton" text="Back" visible="false" />
+      <Pane fx:id="challengingWordsPane" layoutX="134.0" layoutY="120.0" prefHeight="400.0" prefWidth="170.0" visible="false">
+         <children>
+            <Button layoutX="3.0" mnemonicParsing="false" onAction="#recalculateWordChallenge" text="Recalculate Difficulty Values" />
+            <Button layoutX="66.0" layoutY="30.0" mnemonicParsing="false" onAction="#sortWordChallenge" text="Sort" />
+            <ScrollPane layoutX="4.0" layoutY="60.0" prefHeight="335.0" prefWidth="162.0">
+               <content>
+                  <TextArea fx:id="textAreaChallengingWords" prefHeight="333.0" prefWidth="145.0" />
+               </content>
+            </ScrollPane>
+         </children>
+      </Pane>
+        <VBox fx:id="settingsButtons" alignment="CENTER" layoutX="333.0" layoutY="135.0" prefHeight="245.0" prefWidth="173.0" spacing="5.0" visible="false">
+         <Label fx:id="wordDisplay" focusTraversable="false" text="CorrectWord" textFill="WHITE" visible="false" />
+         <Button fx:id="userStatsButton" mnemonicParsing="false" onAction="#userStatsSelect" prefWidth="240.0" text="User Stats" />
+           <Button fx:id="changeGuessVocabButton" mnemonicParsing="false" onAction="#changeGuessVocab" prefWidth="240.0" text="Change Valid Vocabulary" />
+           <Button fx:id="changeAnswerVocabButton" mnemonicParsing="false" onAction="#changeAnswerVocab" prefWidth="240.0" text="Change Correct Vocabulary" />
             <Label text="Choose Word Length" textFill="WHITE" />
-            <RadioButton fx:id="length3" onAction="#changeTo3" style="-fx-cursor: Hand;" text="3 letters" textFill="WHITE" />
-            <RadioButton fx:id="length4" onAction="#changeTo4" style="-fx-cursor: Hand;" text="4 letters" textFill="WHITE" />
-            <RadioButton fx:id="length5" onAction="#changeTo5" style="-fx-cursor: Hand;" text="5 letters" textFill="WHITE" />
-            <RadioButton fx:id="length6" onAction="#changeTo6" style="-fx-cursor: Hand;" text="6 letters" textFill="WHITE" />
-            <RadioButton fx:id="length7" onAction="#changeTo7" style="-fx-cursor: Hand;" text="7 letters" textFill="WHITE" />
-            <RadioButton fx:id="length8" onAction="#changeTo8" style="-fx-cursor: Hand;" text="8 letters" textFill="WHITE" />
+            <RadioButton fx:id="length3" onAction="#changeTo3" text="3 letters" textFill="WHITE" />
+            <RadioButton fx:id="length4" onAction="#changeTo4" text="4 letters" textFill="WHITE" />
+            <RadioButton fx:id="length5" onAction="#changeTo5" text="5 letters" textFill="WHITE" />
+            <RadioButton fx:id="length6" onAction="#changeTo6" text="6 letters" textFill="WHITE" />
+            <RadioButton fx:id="length7" onAction="#changeTo7" text="7 letters" textFill="WHITE" />
+            <RadioButton fx:id="length8" onAction="#changeTo8" text="8 letters" textFill="WHITE" />
+         <Label text="Choose Word Selection Method" textFill="WHITE" />
+         <RadioButton onAction="#setWordSelectionRandom" selected="true" text="Random" textFill="WHITE">
+            <toggleGroup>
+               <ToggleGroup fx:id="wordSelectionTypes" />
+            </toggleGroup>
+         </RadioButton>
+         <RadioButton onAction="#setWordSelectionChallenging" text="Challenging" textFill="WHITE" toggleGroup="$wordSelectionTypes" />
         </VBox>
       <TextArea fx:id="hintDisplay" editable="false" layoutX="50.0" layoutY="360.0" maxHeight="40.0" prefHeight="40.0" prefWidth="512.0" visible="false" />
       <ScrollPane fx:id="userListContainer" layoutX="100.0" layoutY="100.0" prefHeight="200.0" prefWidth="200.0" visible="false">
@@ -76,6 +95,5 @@
          </content></ScrollPane>
       <Button fx:id="sortButton" layoutX="300.0" layoutY="100.0" mnemonicParsing="false" onAction="#sortLists" style="-fx-cursor: Hand;" text="Sort" visible="false" />
       <TextArea fx:id="popUp" editable="false" layoutX="250.0" layoutY="25.0" opacity="0.0" prefHeight="40.0" prefWidth="130.0" text="Not enough letters" />
-      <Label fx:id="wordDisplay" focusTraversable="false" layoutX="150.0" layoutY="270.0" text="CorrectWord" textFill="WHITE" visible="false" />
     </children>
 </Pane>
