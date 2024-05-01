@@ -643,6 +643,11 @@ public class Controller implements Initializable {
 		layout.setStyle("-fx-background-color: black");
 		lossScreen.setScene(winScene);
 		lossScreen.show();
+		enterButton.setDisable(true);
+		deleteButton.setDisable(true);
+		for (Button key : keyBoardButtons) {
+			key.setDisable(true);
+		}
 	}
 
 	@FXML
