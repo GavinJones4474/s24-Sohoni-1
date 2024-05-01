@@ -7,6 +7,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
@@ -61,6 +62,8 @@ public class Controller implements Initializable {
 	// fx-id variables for gameplay
 	@FXML
 	private Button hintButton;
+	@FXML
+	private Button statsButton;
 	@FXML
 	private CheckBox hardMode;
 	@FXML
@@ -146,8 +149,29 @@ public class Controller implements Initializable {
 	@FXML
 	public void removeLetter() {
 		if (m_GameDriver.getUsedGuesses() < MAX_GUESSES && letterIndex >= 0) {
-			textFields[m_GameDriver.getUsedGuesses()][letterIndex--].setText("");
-			updateFocus();
+			int row = m_GameDriver.getUsedGuesses();
+			if (letterIndex >= 8) {
+				letterIndex = 7;
+			}
+			int col = letterIndex;
+			if (textFields[row][col].getText().equals("")) {
+				if (col > 0) {
+					col--;
+					if (!textFields[row][col].getText().equals("")) {
+						textFields[row][col].setText("");
+						textFields[row][col].setStyle("-fx-border-color: gray; -fx-background-color: black; -fx-text-fill: white");
+						textFields[row][col].requestFocus();
+						letterIndex--;
+					}
+				} else {
+					textFields[row][col].requestFocus();
+				}
+			} else {
+				textFields[row][col].setText("");
+				textFields[row][col].setStyle("-fx-border-color: gray; -fx-background-color: black; -fx-text-fill: white");
+				letterIndex--;
+				updateFocus();
+			}
 		}
 	}
 
@@ -184,8 +208,9 @@ public class Controller implements Initializable {
 				}
 				if (currentGuessRow + 1 < MAX_GUESSES) textFields[currentGuessRow + 1][0].requestFocus();
 				else playAgainButton.requestFocus();
+				letterIndex = 0;
 			}
-			letterIndex = 0;
+
 			if (guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
 				wordGuessed = true;
 				countdownTimer.stop();
@@ -313,6 +338,9 @@ public class Controller implements Initializable {
 
 		hintDisplay.setMouseTransparent(true);
 		popUp.setMouseTransparent(true);
+		hintButton.setCursor(Cursor.HAND);
+		playAgainButton.setCursor(Cursor.HAND);
+		statsButton.setCursor(Cursor.HAND);
 		//Making the keyboard below
 
 		String[] topRowKeys = "QWERTYUIOP".split("");
@@ -322,6 +350,13 @@ public class Controller implements Initializable {
 		// Adding backspace key
 		deleteButton = new Button("Delete");
 		deleteButton.setPrefSize(75, 40);
+		deleteButton.setOnMouseEntered(event -> {
+			deleteButton.setPrefSize(82.5, 44);
+			deleteButton.setCursor(Cursor.HAND);
+		});
+		deleteButton.setOnMouseExited(event -> {
+			deleteButton.setPrefSize(75, 40);
+		});
 		deleteButton.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		deleteButton.setFont(Font.font(16));
 		deleteButton.setOnAction(event -> {
@@ -336,6 +371,13 @@ public class Controller implements Initializable {
 		// Adding enter key
 		enterButton = new Button("Enter");
 		enterButton.setPrefSize(61, 40);
+		enterButton.setOnMouseEntered(event -> {
+			enterButton.setPrefSize(67.1, 44);
+			enterButton.setCursor(Cursor.HAND);
+		});
+		enterButton.setOnMouseExited(event -> {
+			enterButton.setPrefSize(61, 40);
+		});
 		enterButton.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		enterButton.setFont(Font.font(16));
 		enterButton.setOnAction(event -> {
@@ -373,11 +415,17 @@ public class Controller implements Initializable {
 		for (String key : keys) {
 			Button button = new Button(key);
 			button.setPrefSize(40, 40);
+			button.setOnMouseEntered(event -> {
+				button.setPrefSize(44, 44);
+				button.setCursor(Cursor.HAND);
+			});
+			button.setOnMouseExited(event -> {
+				button.setPrefSize(40, 40);
+			});
 			button.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 			button.setFont(Font.font(16));
 			button.setOnAction(event -> {
 				inputLetter(button.getText()); // Use the centralized input method
-				updateFocus();
 			});
 			hbox.getChildren().add(button);
 			keyBoardButtons.add(button);
@@ -418,9 +466,16 @@ public class Controller implements Initializable {
 		int currentGuessRow = m_GameDriver.getUsedGuesses();
 		if (!letter.equals("BACKSPACE")) {
 			// Ensure we don't exceed the word length
-			if (letterIndex < guessDataTable.wordLength) {
+			if (letterIndex < guessDataTable.wordLength && textFields[currentGuessRow][letterIndex].getText().isEmpty()) {
 				textFields[currentGuessRow][letterIndex].setText(letter);
+				textFields[currentGuessRow][letterIndex].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 				letterIndex++;
+			} else {
+				if (letterIndex < guessDataTable.wordLength - 1) {
+					letterIndex++;
+					textFields[currentGuessRow][letterIndex].setText(letter);
+					textFields[currentGuessRow][letterIndex].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
+				}
 			}
 		} else {
 			// Handle backspace functionality
@@ -509,17 +564,18 @@ public class Controller implements Initializable {
 			}
 		});
 
+		textFields[i][j].addEventFilter(KeyEvent.KEY_PRESSED ,event -> {
+			if (event != null) {
+				if (event.getCode().equals(KeyCode.DELETE) || event.getCode().equals(KeyCode.BACK_SPACE)){
+					event.consume();
+					removeLetter();
+				}
+			}
+		});
+
 		//Moves to next text field after a letter is entered
 		textFields[i][j].setOnKeyPressed(event -> {
-			if (event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE) {
-				if (col > 0) {
-					textFields[row][col - 1].requestFocus();
-					textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
-					letterIndex--;
-				} else {
-					textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
-				}
-			} else if (col < wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
+			if (col < wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
 				letterIndex++;
 				textFields[row][col + 1].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 				textFields[row][col + 1].requestFocus();
@@ -675,6 +731,13 @@ public class Controller implements Initializable {
 				key.setDisable(true);
 			}
 		}
+	}
+
+
+	@FXML
+	public void adminView(){
+		settingsButton.setVisible(!settingsButton.isVisible());
+		updateFocus();
 	}
 
 	@FXML
