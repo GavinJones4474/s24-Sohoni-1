@@ -3,6 +3,7 @@ package WordleGame;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
@@ -21,7 +22,7 @@ public class LoginPage {
     @FXML
     private Label instructionLabel;
     @FXML
-    private TextField passwordBox;
+    private PasswordField passwordBox;
     @FXML
     private TextField usernameBox;
     @FXML
