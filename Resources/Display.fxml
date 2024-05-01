@@ -40,9 +40,9 @@
                 </Button>
                 <Button fx:id="statsButton" mnemonicParsing="false" onAction="#viewStats" prefHeight="28.0" prefWidth="49.0" text="Stats" />
                 <Button fx:id="playAgainButton" mnemonicParsing="false" onAction="#playAgain" prefHeight="28.0" prefWidth="72.0" text="Play Again" />
-                <CheckBox fx:id="hardMode" mnemonicParsing="false" onAction="#setHardMode" prefHeight="18.0" prefWidth="88.0" style="-fx-cursor: Hand;" text="Hard Mode" textFill="WHITE" />
-                <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#settings" prefHeight="25.0" prefWidth="61.0" style="-fx-cursor: Hand;" text="Settings" visible="false" />
+                <CheckBox fx:id="hardMode" mnemonicParsing="false" onAction="#setHardMode" prefHeight="18.0" prefWidth="88.0" text="Hard Mode" textFill="WHITE" />
                 <Label fx:id="countdownLabel" prefHeight="18.0" prefWidth="144.0" textFill="WHITE" />
+                <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#settings" prefHeight="25.0" prefWidth="61.0" text="Settings" />
             </children>
         </HBox>
         <ScrollPane fx:id="scrollPaneLetters" layoutX="154.0" layoutY="135.0" prefHeight="371.0" prefWidth="146.0" visible="false">
@@ -69,7 +69,6 @@
          </children>
       </Pane>
         <VBox fx:id="settingsButtons" alignment="CENTER" layoutX="333.0" layoutY="135.0" prefHeight="245.0" prefWidth="173.0" spacing="5.0" visible="false">
-         <Label fx:id="wordDisplay" focusTraversable="false" text="CorrectWord" textFill="WHITE" visible="false" />
          <Button fx:id="userStatsButton" mnemonicParsing="false" onAction="#userStatsSelect" prefWidth="240.0" text="User Stats" />
            <Button fx:id="changeGuessVocabButton" mnemonicParsing="false" onAction="#changeGuessVocab" prefWidth="240.0" text="Change Valid Vocabulary" />
            <Button fx:id="changeAnswerVocabButton" mnemonicParsing="false" onAction="#changeAnswerVocab" prefWidth="240.0" text="Change Correct Vocabulary" />
@@ -95,5 +94,8 @@
          </content></ScrollPane>
       <Button fx:id="sortButton" layoutX="300.0" layoutY="100.0" mnemonicParsing="false" onAction="#sortLists" style="-fx-cursor: Hand;" text="Sort" visible="false" />
       <TextArea fx:id="popUp" editable="false" layoutX="250.0" layoutY="25.0" opacity="0.0" prefHeight="40.0" prefWidth="130.0" text="Not enough letters" />
+      <Label fx:id="wordDisplay" focusTraversable="false" layoutX="150.0" layoutY="100.0" text="CorrectWord" textFill="WHITE" visible="false" />
+      <Button fx:id="setWordButton" layoutX="466.0" layoutY="100.0" mnemonicParsing="false" onAction="#setWord" text="Enter" visible="false" />
+      <TextField fx:id="correctWordBox" layoutX="333.0" layoutY="100.0" prefHeight="25.0" prefWidth="130.0" promptText="Set Correct Word" visible="false" />
     </children>
 </Pane>
