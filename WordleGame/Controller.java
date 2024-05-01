@@ -47,6 +47,7 @@ public class Controller implements Initializable {
 	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	public TextArea popUp;
 	public TextArea averageGuess;
+	public TextArea averageTime;
 	public Label wordDisplay;
 	public TextField correctWordBox;
 	public Button setWordButton;
@@ -181,7 +182,7 @@ public class Controller implements Initializable {
 				guess.append(textFields[currentGuessRow][col].getText());
 			}
 			System.out.println("Guess: " + guess);
-			if (m_GameDriver.guessWord(guess.toString().toLowerCase()) &&
+			if (m_GameDriver.guessWord(guess.toString().toLowerCase(), countdownTime) &&
 					!guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
 				valid = true;
 				if (hardMode.isSelected()) {
@@ -514,6 +515,7 @@ public class Controller implements Initializable {
 		userListContainer.setVisible(false);
 		sortButton.setVisible(false);
 		averageGuess.setVisible(false);
+		averageTime.setVisible(false);
 		wordDisplay.setVisible(false);
 		setWordButton.setVisible(false);
 		correctWordBox.setVisible(false);
@@ -821,8 +823,11 @@ public class Controller implements Initializable {
 			scanner.nextLine();
 			double numGuesses = Double.parseDouble(scanner.nextLine());
 			double numGames = Double.parseDouble(scanner.nextLine());
+			double numTime = Double.parseDouble(scanner.nextLine());
 			averageGuess.setText("Average Guess: " + numGuesses/(numGames));
 			averageGuess.setVisible(true);
+			averageTime.setText("Average Time" + numTime/(numGames) + " seconds");
+			averageTime.setVisible(true);
 			for (String s : alphabet) {
 				str = str + s + ": " + scanner.next() + "\n";
 			}

@@ -93,7 +93,7 @@ public class GameDriver {
 	 * Updates game whenever the player submits a new word.
 	 * @param word The word input by the WordleGame.User.
 	 */
-	public Boolean guessWord(String word) throws IOException {
+	public Boolean guessWord(String word, double timeSpent) throws IOException {
 		word = word.toLowerCase();
 		if (word.length() == guessDataTable.wordLength && usedGuesses < MAX_GUESSES) {
 			if (checkWordIsValid(word)) {
@@ -102,7 +102,7 @@ public class GameDriver {
 				guessDataTable.wordGuessCounts.put(word,
 						guessDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
 				addGuessedLetters(word);
-				activeUser.addGuess(word, checkWordIsAnswer(word));
+				activeUser.addGuess(word, checkWordIsAnswer(word), timeSpent);
 				targetWordTable.guessWord(word);
 				System.out.println("Word: " + word + " is valid");
 				m_Controller.setRowColors(determineWordColors(word));

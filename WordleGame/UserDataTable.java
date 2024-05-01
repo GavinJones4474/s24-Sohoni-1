@@ -34,6 +34,7 @@ public class UserDataTable {
 				newUser.userType = in.readLine();
 				newUser.guessCount = Integer.parseInt(in.readLine());
 				newUser.gameCount = Integer.parseInt(in.readLine());
+				newUser.totalTimeSpent = Integer.parseInt(in.readLine());
 				String[] characterCounts = in.readLine().split(" ");
 				for (int i = 0; i < 26; ++i) {
 					newUser.guessedLetters[i] = Integer.parseInt(characterCounts[i]);

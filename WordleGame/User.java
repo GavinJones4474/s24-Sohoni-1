@@ -19,6 +19,7 @@ public class User {
 	HashMap<String, Integer> guessedWords = new HashMap<>();
 	int guessCount = 0;
 	int gameCount = 0;
+	double totalTimeSpent = 0;
 	private String password;
 	String username;
 	String userType = "User";
@@ -58,8 +59,11 @@ public class User {
 	 * 
 	 * @param guess users guessed word
 	 */
-	public void addGuess(String guess, boolean gameEnd){
-		if (gameEnd) ++gameCount;
+	public void addGuess(String guess, boolean gameEnd, double timeSpent) {
+		if (gameEnd) {
+			++gameCount;
+			totalTimeSpent += timeSpent; // Add time spent for this game
+		}
 		++guessCount;
 		for (char c : guess.toCharArray()) {
 			++guessedLetters[c-97];
@@ -80,6 +84,7 @@ public class User {
 			out.println(userType);
 			out.println(guessCount);
 			out.println(gameCount);
+			out.println(totalTimeSpent);
 			for (int i = 0; i < 26; ++i) {
 				out.print(guessedLetters[i] + " ");
 			}
