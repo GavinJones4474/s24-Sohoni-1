@@ -12,10 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -78,23 +75,19 @@ public class Controller implements Initializable {
 	@FXML
 	private ScrollPane scrollPaneWords;
 	@FXML
-	private Button backButton;
+	private Button backButton, userStatsButton, changeGuessVocabButton, changeAnswerVocabButton;
 	@FXML
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
 	@FXML
 	private final ToggleGroup group = new ToggleGroup();
 	@FXML
-	private RadioButton length3;
+	private RadioButton length3, length4, length5, length6, length7, length8;
 	@FXML
-	private RadioButton length4;
+	private Pane challengingWordsPane;
 	@FXML
-	private RadioButton length5;
-	@FXML
-	private RadioButton length6;
-	@FXML
-	private RadioButton length7;
-	@FXML
-	private RadioButton length8;
+	private TextArea textAreaChallengingWords;
+	private HashMap<String, Integer> wordChallengeMap;
+	private String wordChallengeSortMode = "difficulty";
 	@FXML
 	private Button settingsButton;
 	@FXML
@@ -111,11 +104,8 @@ public class Controller implements Initializable {
 	private boolean alphbet = true;
 	private boolean popUpShown = false;
 	private boolean wordGuessed = false;
-
 	private boolean gameOver = false;
-
 	private boolean valid = true;
-
 	private int gameWon = 0;
 
 	Stage lossScreen;
@@ -405,7 +395,6 @@ public class Controller implements Initializable {
 		}
 		wordDisplay.setText("Current Word: " + m_GameDriver.getCorrectWord());
 	}
-
 	/**
 	 * Creates a row of buttons for the keyboard
 	 * @param hbox the HBox to add the buttons to
@@ -511,6 +500,7 @@ public class Controller implements Initializable {
 		scrollPaneLetters.setVisible(false);
 		userCommonWords.setVisible(false);
 		scrollPaneWords.setVisible(false);
+		challengingWordsPane.setVisible(false);
 		backButton.setVisible(false);
 		settingsButtons.setVisible(false);
 		hintDisplay.setVisible(!hintOn);
@@ -751,6 +741,7 @@ public class Controller implements Initializable {
 		bottomRowHBox.setVisible(false);
 		hintDisplay.setVisible(false);
 		wordDisplay.setVisible(true);
+		if (Objects.equals(m_GameDriver.correctWordSelectionType, "challenging")) challengingWordsPane.setVisible(true);
 	}
 
 	@FXML
@@ -869,6 +860,7 @@ public class Controller implements Initializable {
 		settingsButtons.setVisible(false);
 		userListContainer.setVisible(true);
 		wordDisplay.setVisible(false);
+		challengingWordsPane.setVisible(false);
 		int sum = 0;
 		HashMap<String, User> users = m_GameDriver.getUsers();
 		for (String key : users.keySet()) {
@@ -1070,6 +1062,53 @@ public class Controller implements Initializable {
 		wordLength = 8;
 		centerGridPane(8);
 		playAgain();
+	}
+
+	@FXML
+	public void setWordSelectionRandom() {
+		m_GameDriver.correctWordSelectionType = "random";
+		challengingWordsPane.setVisible(false);
+	}
+
+	@FXML
+	public void setWordSelectionChallenging() {
+		m_GameDriver.correctWordSelectionType = "challenging";
+		challengingWordsPane.setVisible(true);
+		recalculateWordChallenge();
+	}
+
+	@FXML
+	public void recalculateWordChallenge() {
+		wordChallengeMap = new HashMap<>();
+		for (String word : m_GameDriver.targetWordTable.getWords()){
+			wordChallengeMap.put(word, m_GameDriver.targetWordTable.estimateWordDifficulty(word));
+		}
+		resetWordChallengeDisplayText();
+	}
+
+	@FXML
+	public void sortWordChallenge() {
+		if (Objects.equals(wordChallengeSortMode, "difficulty")) {
+			wordChallengeSortMode = "alphabetical";
+		} else {
+			wordChallengeSortMode = "difficulty";
+		}
+		resetWordChallengeDisplayText();
+	}
+
+	public void resetWordChallengeDisplayText() {
+		if (Objects.equals(wordChallengeSortMode, "difficulty")) {
+			wordChallengeMap = wordChallengeMap.entrySet().stream().sorted(Map.Entry.comparingByValue())
+					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e2, LinkedHashMap::new));
+		} else {
+			wordChallengeMap = wordChallengeMap.entrySet().stream().sorted(Map.Entry.comparingByKey())
+					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e2, LinkedHashMap::new));
+		}
+		StringBuilder challengingWordsTextOutput = new StringBuilder();
+		for (Map.Entry<String, Integer> entry : wordChallengeMap.entrySet()) {
+			challengingWordsTextOutput.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+		}
+		textAreaChallengingWords.setText(challengingWordsTextOutput.toString());
 	}
 
 	public void wiggleAnimation(){
