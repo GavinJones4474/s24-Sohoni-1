@@ -30,6 +30,7 @@ import java.util.Scanner;
 public class GameDriver {
     
     private String correctWord;
+	public String correctWordSelectionType = "random";
     private ArrayList<Character> greenLetters;
     public static int MAX_GUESSES = 6;
 	private ArrayList<Character> yellowLetters;
@@ -71,7 +72,9 @@ public class GameDriver {
 	public void reset() {
 		greenLetters = new ArrayList<>();
 		yellowLetters = new ArrayList<>();
-		correctWord = targetWordTable.getRandomWord();
+		if (Objects.equals(correctWordSelectionType, "random")) {
+			correctWord = targetWordTable.getRandomWord();
+		} else correctWord = targetWordTable.getChallengingWord();
 		usedGuesses = 0;
 		hintUsed = false;
 		possibleWords = new ArrayList<>(targetWordTable.getWords());
@@ -100,6 +103,7 @@ public class GameDriver {
 						guessDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
 				addGuessedLetters(word);
 				activeUser.addGuess(word, checkWordIsAnswer(word));
+				targetWordTable.guessWord(word);
 				System.out.println("Word: " + word + " is valid");
 				m_Controller.setRowColors(determineWordColors(word));
 				updatePossibleWords();
@@ -218,7 +222,10 @@ public class GameDriver {
 	 */
 	public boolean loginUser(String username, String password){
 		User temp = m_UserDataTable.getUser(username, password);
-		if (temp != null) activeUser = temp;
+		if (temp != null) {
+			activeUser = temp;
+			targetWordTable.addUserGuesses(activeUser);
+		}
 		return temp != null;
 	}
 
@@ -242,6 +249,7 @@ public class GameDriver {
 	 */
 	public void playAsGuest() {
 		activeUser = m_UserDataTable.getGuestUser();
+		targetWordTable.addUserGuesses(activeUser);
 	}
 
 	/**
@@ -264,7 +272,9 @@ public class GameDriver {
 	public void setAnswerWordsFile(URL newFile){
 		this.answerWordsFile = newFile;
 		targetWordTable.updateFromFile(newFile);
-		this.correctWord = targetWordTable.getRandomWord();
+		if (Objects.equals(correctWordSelectionType, "random")) {
+			correctWord = targetWordTable.getRandomWord();
+		} else correctWord = targetWordTable.getChallengingWord();
 	}
 
 	/**
