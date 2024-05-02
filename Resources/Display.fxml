@@ -40,9 +40,9 @@
                 </Button>
                 <Button fx:id="statsButton" mnemonicParsing="false" onAction="#viewStats" prefHeight="28.0" prefWidth="49.0" text="Stats" />
                 <Button fx:id="playAgainButton" mnemonicParsing="false" onAction="#playAgain" prefHeight="28.0" prefWidth="72.0" text="Play Again" />
-                <CheckBox fx:id="hardMode" mnemonicParsing="false" onAction="#setHardMode" prefHeight="18.0" prefWidth="88.0" style="-fx-cursor: Hand;" text="Hard Mode" textFill="WHITE" />
-                <Label fx:id="countdownLabel" prefHeight="18.0" prefWidth="144.0" textFill="WHITE" />
-                <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#settings" prefHeight="25.0" prefWidth="61.0" style="-fx-cursor: Hand;" text="Settings" />
+                <Button fx:id="settingsButton" mnemonicParsing="false" onAction="#settings" prefHeight="28.0" prefWidth="61.0" style="-fx-cursor: Hand;" text="Settings" />
+                <CheckBox fx:id="hardMode" mnemonicParsing="false" onAction="#setHardMode" prefHeight="28.0" prefWidth="88.0" text="Hard Mode" textFill="WHITE" />
+                <Label fx:id="countdownLabel" prefHeight="28.0" prefWidth="144.0" textFill="WHITE" />
             </children>
         </HBox>
         <ScrollPane fx:id="scrollPaneLetters" layoutX="154.0" layoutY="135.0" prefHeight="371.0" prefWidth="146.0" visible="false">

@@ -206,12 +206,14 @@ public class Controller implements Initializable {
 			if (guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
 				wordGuessed = true;
 				countdownTimer.stop();
+				hintButton.setDisable(true);
 				for (int i = 0; i < MAX_GUESSES; i++) {
 					for (int j = 0; j < wordLength; j++) {
 						textFields[i][j].setMouseTransparent(true);
 						textFields[i][j].setFocusTraversable(false);
 						textFields[i][j].setEditable(false);
 						textFields[i][j].setDisable(true);
+						textFields[i][j].setOpacity(1);
 						for (Button key : keyBoardButtons){
 							key.setDisable(true);
 						}
@@ -345,7 +347,7 @@ public class Controller implements Initializable {
 		deleteButton = new Button("Delete");
 		deleteButton.setPrefSize(75, 40);
 		deleteButton.setOnMouseEntered(event -> {
-			deleteButton.setPrefSize(82.5, 44);
+			//deleteButton.setPrefSize(82.5, 44);
 			deleteButton.setCursor(Cursor.HAND);
 		});
 		deleteButton.setOnMouseExited(event -> {
@@ -366,7 +368,7 @@ public class Controller implements Initializable {
 		enterButton = new Button("Enter");
 		enterButton.setPrefSize(61, 40);
 		enterButton.setOnMouseEntered(event -> {
-			enterButton.setPrefSize(67.1, 44);
+			//enterButton.setPrefSize(67.1, 44);
 			enterButton.setCursor(Cursor.HAND);
 		});
 		enterButton.setOnMouseExited(event -> {
@@ -408,13 +410,14 @@ public class Controller implements Initializable {
 		for (String key : keys) {
 			Button button = new Button(key);
 			button.setPrefSize(40, 40);
+			button.setMaxSize(40, 40);
 			button.setOnMouseEntered(event -> {
-				button.setPrefSize(44, 44);
+				//button.setPrefSize(44, 44);
 				button.setCursor(Cursor.HAND);
 			});
-			button.setOnMouseExited(event -> {
+			/* button.setOnMouseExited(event -> {
 				button.setPrefSize(40, 40);
-			});
+			}); */
 			button.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 			button.setFont(Font.font(16));
 			button.setOnAction(event -> {
@@ -586,12 +589,10 @@ public class Controller implements Initializable {
 				} catch (IOException e) {
 					throw new RuntimeException(e);
 				}
-				if (row == 5 && !wordGuessed && valid) {
+				if (row == MAX_GUESSES-1 && !wordGuessed && valid) {
 					showLossScreen();
 				}
-			} else if (event.getCode() == KeyCode.TAB) {
-				updateFocus();
-			}
+			} //else if (event.getCode() == KeyCode.TAB) updateFocus();
 		});
 
 		//Only allows letters to be types in the textFields/All uppercase
@@ -621,12 +622,18 @@ public class Controller implements Initializable {
 		Button closeButton = new Button("Close");
         Label Time = new Label("Time Took: " + (TIMER_INITIAL_VALUE - countdownTime) + " seconds");
 		countdownTimer.stop();
+		lossScreen.setOnCloseRequest(event -> {
+			m_GameDriver.activeUser.saveData();
+			gridPane.setOpacity(1);
+		});
 		closeButton.setOnAction(event -> {
 			m_GameDriver.activeUser.saveData();
 			lossScreen.close();
+			gridPane.setOpacity(1);
 		});
 		newGameButton.setOnAction(event -> {
 			playAgain();
+			m_GameDriver.activeUser.saveData();
 			lossScreen.close();
 		});
 		label.setStyle("-fx-text-fill: white");
@@ -643,6 +650,7 @@ public class Controller implements Initializable {
 		layout.setStyle("-fx-background-color: black");
 		lossScreen.setScene(winScene);
 		lossScreen.show();
+		hintButton.setDisable(true);
 		enterButton.setDisable(true);
 		deleteButton.setDisable(true);
 		for (Button key : keyBoardButtons) {
@@ -732,8 +740,10 @@ public class Controller implements Initializable {
 					textFields[i][j].setFocusTraversable(false);
 					textFields[i][j].setEditable(false);
 					textFields[i][j].setDisable(true);
+					textFields[i][j].setOpacity(1);
 				}
 			}
+			hintButton.setDisable(true);
 			enterButton.setDisable(true);
 			deleteButton.setDisable(true);
 			for (Button key : keyBoardButtons) {
@@ -757,6 +767,8 @@ public class Controller implements Initializable {
 		setWordButton.setVisible(isAdmin);
 		correctWordBox.setVisible(isAdmin);
 		userStatsButton.setVisible(isAdmin);
+		changeAnswerVocabButton.setVisible(isAdmin);
+		changeGuessVocabButton.setVisible(isAdmin);
 		if (isAdmin && Objects.equals(m_GameDriver.correctWordSelectionType, "challenging")) challengingWordsPane.setVisible(true);
 	}
 
@@ -1091,7 +1103,7 @@ public class Controller implements Initializable {
 	@FXML
 	public void setWordSelectionChallenging() {
 		m_GameDriver.correctWordSelectionType = "challenging";
-		challengingWordsPane.setVisible(true);
+		challengingWordsPane.setVisible(isAdmin);
 		recalculateWordChallenge();
 	}
 

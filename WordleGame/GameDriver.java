@@ -102,7 +102,7 @@ public class GameDriver {
 				guessDataTable.wordGuessCounts.put(word,
 						guessDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
 				addGuessedLetters(word);
-				activeUser.addGuess(word, checkWordIsAnswer(word));
+				activeUser.addGuess(word, usedGuesses >= MAX_GUESSES || checkWordIsAnswer(word));
 				targetWordTable.guessWord(word);
 				System.out.println("Word: " + word + " is valid");
 				m_Controller.setRowColors(determineWordColors(word));
