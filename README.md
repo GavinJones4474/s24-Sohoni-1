@@ -22,12 +22,8 @@ Developers: Mazen Hamid, Rossi Doyle, Samuel Stamborski, Gavin Jones
 Open Source, MIT License
 
 ## Known Defects
-Keyboard does not hide on stats page
-Delete key moves cursur back 
-Program breaks when word length is changed in the middle of a game (Should start a new game)
-Program breaks when word file is changed to one containing words of multiple lengths
-Hint does not reset when play again is hit 
-Sometimes using the hint makes you unable to type other letters
+- Some vocabulary files break the game when uploaded
+
 
 ## Project status
-Currently in developement.
+Version 1 released.
