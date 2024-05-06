@@ -7,14 +7,12 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -26,7 +24,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
-//import java.util.concurrent.TimeUnit;
 
 /**
  * Holds all the display information and any methods that allow a user to interact with the game
@@ -50,6 +47,10 @@ public class Controller implements Initializable {
 	private final ArrayList<Button> keyBoardButtons = new ArrayList<>();
 	public TextArea popUp;
 	public TextArea averageGuess;
+	public Label wordDisplay;
+	public TextField correctWordBox;
+	public Button setWordButton;
+	public Button statsButton;
 	private int letterIndex = 0;
 	private int wordLength;
 	public GameDriver m_GameDriver;
@@ -75,33 +76,25 @@ public class Controller implements Initializable {
 	@FXML
 	private ScrollPane scrollPaneWords;
 	@FXML
-	private Button backButton;
+	private Button backButton, userStatsButton, changeGuessVocabButton, changeAnswerVocabButton;
 	@FXML
 	private HBox topRowHBox, homeRowHBox, bottomRowHBox;
 	@FXML
-	private Button changeGuessVocabButton;
-	@FXML
-	private Button changeAnswerVocabButton;
-	@FXML
 	private final ToggleGroup group = new ToggleGroup();
 	@FXML
-	private Label chooseLength;
+	private RadioButton length3, length4, length5, length6, length7, length8;
 	@FXML
-	private RadioButton length3;
+	private Pane challengingWordsPane;
 	@FXML
-	private RadioButton length4;
-	@FXML
-	private RadioButton length5;
-	@FXML
-	private RadioButton length6;
-	@FXML
-	private RadioButton length7;
-	@FXML
-	private RadioButton length8;
+	private TextArea textAreaChallengingWords;
+	private HashMap<String, Integer> wordChallengeMap;
+	private String wordChallengeSortMode = "difficulty";
 	@FXML
 	private Button settingsButton;
 	@FXML
 	private Button playAgainButton;
+	private Button enterButton;
+	private Button deleteButton;
 	private Timeline countdownTimer;
 	private Integer countdownTime;
 	@FXML
@@ -109,9 +102,15 @@ public class Controller implements Initializable {
 	FileChooser fileChooser = new FileChooser();
 	private boolean hintOn = true;
 	private String viewedUser;
-	private boolean alphbet = true;
+	private boolean sortAlphabetical = true;
 	private boolean popUpShown = false;
 	private boolean wordGuessed = false;
+	private boolean gameOver = false;
+	private boolean valid = true;
+	private int gameWon = 0;
+	private boolean isAdmin = false;
+
+	Stage lossScreen;
 
 	/**
 	 * Instantiates all the back-ends for the display and ensures everything is set up before the game starts
@@ -142,8 +141,29 @@ public class Controller implements Initializable {
 	@FXML
 	public void removeLetter() {
 		if (m_GameDriver.getUsedGuesses() < MAX_GUESSES && letterIndex >= 0) {
-			textFields[m_GameDriver.getUsedGuesses()][letterIndex--].setText("");
-			updateFocus();
+			int row = m_GameDriver.getUsedGuesses();
+			if (letterIndex >= 8) {
+				letterIndex = 7;
+			}
+			int col = letterIndex;
+			if (textFields[row][col].getText().equals("")) {
+				if (col > 0) {
+					col--;
+					if (!textFields[row][col].getText().equals("")) {
+						textFields[row][col].setText("");
+						textFields[row][col].setStyle("-fx-border-color: gray; -fx-background-color: black; -fx-text-fill: white");
+						textFields[row][col].requestFocus();
+						letterIndex--;
+					}
+				} else {
+					textFields[row][col].requestFocus();
+				}
+			} else {
+				textFields[row][col].setText("");
+				textFields[row][col].setStyle("-fx-border-color: gray; -fx-background-color: black; -fx-text-fill: white");
+				letterIndex--;
+				updateFocus();
+			}
 		}
 	}
 
@@ -163,6 +183,7 @@ public class Controller implements Initializable {
 			System.out.println("Guess: " + guess);
 			if (m_GameDriver.guessWord(guess.toString().toLowerCase()) &&
 					!guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
+				valid = true;
 				if (hardMode.isSelected()) {
 					for (int c = 0; c < wordLength; c++) {
 						textFields[currentGuessRow][c].setText("");
@@ -175,18 +196,29 @@ public class Controller implements Initializable {
 				for (int c = 0; c < wordLength; c++) {
 					textFields[currentGuessRow][c].setMouseTransparent(true);
 					textFields[currentGuessRow][c].setFocusTraversable(false);
+					correctGuessTransition(textFields[currentGuessRow][c]);
 				}
 				if (currentGuessRow + 1 < MAX_GUESSES) textFields[currentGuessRow + 1][0].requestFocus();
 				else playAgainButton.requestFocus();
+				letterIndex = 0;
 			}
-			letterIndex = 0;
+
 			if (guess.toString().toLowerCase().equals(m_GameDriver.getCorrectWord())) {
 				wordGuessed = true;
 				countdownTimer.stop();
+				hintButton.setDisable(true);
 				for (int i = 0; i < MAX_GUESSES; i++) {
 					for (int j = 0; j < wordLength; j++) {
 						textFields[i][j].setMouseTransparent(true);
 						textFields[i][j].setFocusTraversable(false);
+						textFields[i][j].setEditable(false);
+						textFields[i][j].setDisable(true);
+						textFields[i][j].setOpacity(1);
+						for (Button key : keyBoardButtons){
+							key.setDisable(true);
+						}
+						enterButton.setDisable(true);
+						deleteButton.setDisable(true);
 					}
 				}
 			}
@@ -212,8 +244,8 @@ public class Controller implements Initializable {
 	public void addHint(ArrayList<String> hints) {
 		hintDisplay.setVisible(true);
 		String temp = "";
-		for (int i = 0; i < hints.size(); i++) {
-			temp = temp + " " + hints.get(i);
+		for (String hint : hints) {
+			temp = temp + " " + hint;
 		}
 		hintDisplay.setText(temp);
 		hintOn = false;
@@ -227,25 +259,27 @@ public class Controller implements Initializable {
 	 * @param colorStyle the color to make the button
 	 */
 	public void updateKeyboardButtonStyle(String letter, String colorStyle) {
-		for (Button button : keyBoardButtons) {
-			if (button.getText().equalsIgnoreCase(letter)) {
-				String currentStyle = button.getStyle();
-				boolean updateNeeded = false;
+		if(!hardMode.isSelected()){
+			for (Button button : keyBoardButtons) {
+				if (button.getText().equalsIgnoreCase(letter)) {
+					String currentStyle = button.getStyle();
+					boolean updateNeeded = false;
 
-				if (colorStyle.contains("green")) {
-					// Always update if the new color is green
-					updateNeeded = true;
-				} else if (colorStyle.contains("#DAA520") && !currentStyle.contains("green")) {
-					// Update to yellow only if the current color is not green
-					updateNeeded = true;
-				} else if (colorStyle.contains("grey") && !currentStyle.contains("green") && !currentStyle.contains("#DAA520")) {
-					// Update to grey only if there's no current style (initial state)
-					updateNeeded = true;
-				}
+					if (colorStyle.contains("green")) {
+						// Always update if the new color is green
+						updateNeeded = true;
+					} else if (colorStyle.contains("#DAA520") && !currentStyle.contains("green")) {
+						// Update to yellow only if the current color is not green
+						updateNeeded = true;
+					} else if (colorStyle.contains("grey") && !currentStyle.contains("green") && !currentStyle.contains("#DAA520")) {
+						// Update to grey only if there's no current style (initial state)
+						updateNeeded = true;
+					}
 
-				if (updateNeeded) {
-					button.setStyle(colorStyle);
-					break; // Stop once the correct button is found and updated
+					if (updateNeeded) {
+						button.setStyle(colorStyle);
+						break; // Stop once the correct button is found and updated
+					}
 				}
 			}
 		}
@@ -257,28 +291,28 @@ public class Controller implements Initializable {
 	 * @param colors a string of the same length as the target word, with each character representing the color of a letter cell
 	 */
 	public void setRowColors(String colors) {
-		for (int col = 0; col < m_GameDriver.getCorrectWord().length(); col++) {
-			if (colors.charAt(col) == '+') {
-				textFields[m_GameDriver.getUsedGuesses() - 1][col].setStyle("-fx-background-color: " +
-						"green; -fx-border-color: grey; -fx-text-fill: white");
-				updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses() - 1][col].getText(), "-fx-background-color: " +
-						"green; " +
-						"-fx-border-color: grey; -fx-text-fill: white");
-			} else if (colors.charAt(col) == '-') {
-				textFields[m_GameDriver.getUsedGuesses() - 1][col].setStyle("-fx-background-color: " +
-						"#DAA520; -fx-border-color: grey; -fx-text-fill: white");
-				updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses() - 1][col].getText(), "-fx-background-color: " +
-						"#DAA520; " +
-						"-fx-border-color: grey; -fx-text-fill: white");
+			for (int col = 0; col < m_GameDriver.getCorrectWord().length(); col++) {
+				if (colors.charAt(col) == '+') {
+					textFields[m_GameDriver.getUsedGuesses() - 1][col].setStyle("-fx-background-color: " +
+							"green; -fx-border-color: grey; -fx-text-fill: white");
+					updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses() - 1][col].getText(), "-fx-background-color: " +
+							"green; " +
+							"-fx-border-color: grey; -fx-text-fill: white");
+				} else if (colors.charAt(col) == '-') {
+					textFields[m_GameDriver.getUsedGuesses() - 1][col].setStyle("-fx-background-color: " +
+							"#DAA520; -fx-border-color: grey; -fx-text-fill: white");
+					updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses() - 1][col].getText(), "-fx-background-color: " +
+							"#DAA520; " +
+							"-fx-border-color: grey; -fx-text-fill: white");
 
-			} else {
-				textFields[m_GameDriver.getUsedGuesses() - 1][col].setStyle("-fx-background-color: " +
-						"grey; -fx-border-color: grey; -fx-text-fill: white");
-				updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses() - 1][col].getText(), "-fx-background-color: " +
-						"grey; " +
-						"-fx-border-color: grey; -fx-text-fill: white");
+				} else {
+					textFields[m_GameDriver.getUsedGuesses() - 1][col].setStyle("-fx-background-color: " +
+							"grey; -fx-border-color: grey; -fx-text-fill: white");
+					updateKeyboardButtonStyle(textFields[m_GameDriver.getUsedGuesses() - 1][col].getText(), "-fx-background-color: " +
+							"grey; " +
+							"-fx-border-color: grey; -fx-text-fill: white");
+				}
 			}
-		}
 	}
 
 	/**
@@ -297,6 +331,12 @@ public class Controller implements Initializable {
 		length7.setToggleGroup(group);
 		length8.setToggleGroup(group);
 		length5.setSelected(true);
+
+		hintDisplay.setMouseTransparent(true);
+		popUp.setMouseTransparent(true);
+		hintButton.setCursor(Cursor.HAND);
+		playAgainButton.setCursor(Cursor.HAND);
+		statsButton.setCursor(Cursor.HAND);
 		//Making the keyboard below
 
 		String[] topRowKeys = "QWERTYUIOP".split("");
@@ -304,8 +344,15 @@ public class Controller implements Initializable {
 		String[] bottomRowKeys = "ZXCVBNM".split("");
 
 		// Adding backspace key
-		Button deleteButton = new Button("Delete");
+		deleteButton = new Button("Delete");
 		deleteButton.setPrefSize(75, 40);
+		deleteButton.setOnMouseEntered(event -> {
+			//deleteButton.setPrefSize(82.5, 44);
+			deleteButton.setCursor(Cursor.HAND);
+		});
+		deleteButton.setOnMouseExited(event -> {
+			deleteButton.setPrefSize(75, 40);
+		});
 		deleteButton.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		deleteButton.setFont(Font.font(16));
 		deleteButton.setOnAction(event -> {
@@ -318,8 +365,15 @@ public class Controller implements Initializable {
 		createKeyboardRow(bottomRowHBox, bottomRowKeys);
 
 		// Adding enter key
-		Button enterButton = new Button("Enter");
-		enterButton.setPrefSize(60, 40);
+		enterButton = new Button("Enter");
+		enterButton.setPrefSize(61, 40);
+		enterButton.setOnMouseEntered(event -> {
+			//enterButton.setPrefSize(67.1, 44);
+			enterButton.setCursor(Cursor.HAND);
+		});
+		enterButton.setOnMouseExited(event -> {
+			enterButton.setPrefSize(61, 40);
+		});
 		enterButton.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 		enterButton.setFont(Font.font(16));
 		enterButton.setOnAction(event -> {
@@ -332,10 +386,21 @@ public class Controller implements Initializable {
 		bottomRowHBox.getChildren().add(enterButton);
 
 		initializeTimer(); // Initialize the countdown timer
-		countdownLabel.setText("Time left: " + (countdownTime+1) + " seconds"); // setting the
-		// initial countdown label time
-	}
+		countdownLabel.setText("Time left: " + (countdownTime+1) + " seconds"); // setting the initial countdown label time
 
+		String fileLocation = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/"+m_GameDriver.getActiveUser().getUsername()+".txt";
+		Scanner scanner = null;
+		try {
+			scanner = new Scanner(new File(fileLocation));
+		} catch (FileNotFoundException e) {
+			throw new RuntimeException(e);
+		}
+		scanner.nextLine();
+		if(scanner.nextLine().equals("Admin")){
+			isAdmin = true;
+		}
+		wordDisplay.setText("Current Word: " + m_GameDriver.getCorrectWord().toUpperCase());
+	}
 	/**
 	 * Creates a row of buttons for the keyboard
 	 * @param hbox the HBox to add the buttons to
@@ -345,11 +410,18 @@ public class Controller implements Initializable {
 		for (String key : keys) {
 			Button button = new Button(key);
 			button.setPrefSize(40, 40);
+			button.setMaxSize(40, 40);
+			button.setOnMouseEntered(event -> {
+				//button.setPrefSize(44, 44);
+				button.setCursor(Cursor.HAND);
+			});
+			/* button.setOnMouseExited(event -> {
+				button.setPrefSize(40, 40);
+			}); */
 			button.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-border-color: white");
 			button.setFont(Font.font(16));
 			button.setOnAction(event -> {
 				inputLetter(button.getText()); // Use the centralized input method
-				updateFocus();
 			});
 			hbox.getChildren().add(button);
 			keyBoardButtons.add(button);
@@ -364,12 +436,14 @@ public class Controller implements Initializable {
 	 * correct focus state.
 	 */
 	private void updateFocus() {
-		int currentGuessRow = m_GameDriver.getUsedGuesses();
-		if (letterIndex < 0) letterIndex = 0;
-		if (letterIndex < guessDataTable.wordLength) {
-			textFields[currentGuessRow][letterIndex].requestFocus();
-		}else if(letterIndex == guessDataTable.wordLength) {
-			textFields[currentGuessRow][letterIndex - 1].requestFocus();
+		if(!gameOver){
+			int currentGuessRow = m_GameDriver.getUsedGuesses();
+			if (letterIndex < 0) letterIndex = 0;
+			if (letterIndex < guessDataTable.wordLength) {
+				textFields[currentGuessRow][letterIndex].requestFocus();
+			}else if(letterIndex == guessDataTable.wordLength) {
+				textFields[currentGuessRow][letterIndex - 1].requestFocus();
+			}
 		}
 	}
 
@@ -388,9 +462,16 @@ public class Controller implements Initializable {
 		int currentGuessRow = m_GameDriver.getUsedGuesses();
 		if (!letter.equals("BACKSPACE")) {
 			// Ensure we don't exceed the word length
-			if (letterIndex < guessDataTable.wordLength) {
+			if (letterIndex < guessDataTable.wordLength && textFields[currentGuessRow][letterIndex].getText().isEmpty()) {
 				textFields[currentGuessRow][letterIndex].setText(letter);
+				textFields[currentGuessRow][letterIndex].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 				letterIndex++;
+			} else {
+				if (letterIndex < guessDataTable.wordLength - 1) {
+					letterIndex++;
+					textFields[currentGuessRow][letterIndex].setText(letter);
+					textFields[currentGuessRow][letterIndex].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
+				}
 			}
 		} else {
 			// Handle backspace functionality
@@ -426,6 +507,7 @@ public class Controller implements Initializable {
 		scrollPaneLetters.setVisible(false);
 		userCommonWords.setVisible(false);
 		scrollPaneWords.setVisible(false);
+		challengingWordsPane.setVisible(false);
 		backButton.setVisible(false);
 		settingsButtons.setVisible(false);
 		hintDisplay.setVisible(!hintOn);
@@ -435,6 +517,9 @@ public class Controller implements Initializable {
 		userListContainer.setVisible(false);
 		sortButton.setVisible(false);
 		averageGuess.setVisible(false);
+		wordDisplay.setVisible(false);
+		setWordButton.setVisible(false);
+		correctWordBox.setVisible(false);
 		updateFocus();
 	}
 
@@ -463,32 +548,40 @@ public class Controller implements Initializable {
 		textFields[0][0].setMouseTransparent(false);
 		textFields[0][0].setFocusTraversable(true);
 
-		//Adding basic Wordle functionality
-		//Only allows one letter per box
+		//Adding basic Wordle functionality: Only allows one letter per box
 		textFields[i][j].textProperty().addListener((observable, oldValue, newValue) -> {
 			if (newValue.length() > 1) {
 				textFields[row][col].setText(oldValue);
 			}
 		});
 
+		textFields[i][j].addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+			if (event != null){
+				switch (event.getCode()) {
+					case DOWN, UP, LEFT, RIGHT -> event.consume();
+				}
+			}
+		});
+
+		textFields[i][j].addEventFilter(KeyEvent.KEY_PRESSED ,event -> {
+			if (event != null) {
+				if (event.getCode().equals(KeyCode.DELETE) || event.getCode().equals(KeyCode.BACK_SPACE)){
+					event.consume();
+					removeLetter();
+				}
+			}
+		});
+
 		//Moves to next text field after a letter is entered
 		textFields[i][j].setOnKeyPressed(event -> {
-			if (event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE) {
-				if (col > 0) {
-					textFields[row][col - 1].requestFocus();
-					textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
-					letterIndex--;
-				} else {
-					textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
-				}
-			} else if (col < wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
+			if (col < wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
 				letterIndex++;
+				textFields[row][col + 1].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 				textFields[row][col + 1].requestFocus();
-				textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 			} else if (col == wordLength - 1 && !textFields[row][col].getText().isEmpty()) {
 				textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 			} else {
-				textFields[row][col].setStyle("-fx-border-color: grey; -fx-background-color: black; -fx-text-fill: white");
+				textFields[row][col].setStyle("-fx-border-color: white; -fx-background-color: black; -fx-text-fill: white");
 			}
 			if (event.getCode() == KeyCode.ENTER) {
 				try {
@@ -496,12 +589,10 @@ public class Controller implements Initializable {
 				} catch (IOException e) {
 					throw new RuntimeException(e);
 				}
-				if (row == 5 && !wordGuessed) {
+				if (row == MAX_GUESSES-1 && !wordGuessed && valid) {
 					showLossScreen();
 				}
-			} else if (event.getCode() == KeyCode.TAB) {
-				updateFocus();
-			}
+			} //else if (event.getCode() == KeyCode.TAB) updateFocus();
 		});
 
 		//Only allows letters to be types in the textFields/All uppercase
@@ -518,7 +609,11 @@ public class Controller implements Initializable {
 	}
 
 	public void showLossScreen() {
-		Stage lossScreen = new Stage();
+		gameOver = true;
+		gameWon = 1;
+		m_GameDriver.activeUser.addGame();
+		m_GameDriver.activeUser.saveData();
+		lossScreen = new Stage();
 		lossScreen.setTitle("Word Not Guessed");
 		Label label = new Label("Word Not Guessed You Lose");
 		Label numGuessed = new Label("Correct Word Was:");
@@ -527,12 +622,18 @@ public class Controller implements Initializable {
 		Button closeButton = new Button("Close");
         Label Time = new Label("Time Took: " + (TIMER_INITIAL_VALUE - countdownTime) + " seconds");
 		countdownTimer.stop();
+		lossScreen.setOnCloseRequest(event -> {
+			m_GameDriver.activeUser.saveData();
+			gridPane.setOpacity(1);
+		});
 		closeButton.setOnAction(event -> {
 			m_GameDriver.activeUser.saveData();
 			lossScreen.close();
+			gridPane.setOpacity(1);
 		});
 		newGameButton.setOnAction(event -> {
 			playAgain();
+			m_GameDriver.activeUser.saveData();
 			lossScreen.close();
 		});
 		label.setStyle("-fx-text-fill: white");
@@ -549,25 +650,51 @@ public class Controller implements Initializable {
 		layout.setStyle("-fx-background-color: black");
 		lossScreen.setScene(winScene);
 		lossScreen.show();
+		hintButton.setDisable(true);
+		enterButton.setDisable(true);
+		deleteButton.setDisable(true);
+		for (Button key : keyBoardButtons) {
+			key.setDisable(true);
+		}
 	}
 
 	@FXML
 	public void changeGuessVocab() throws MalformedURLException {
-		fileChooser.setTitle("Open Resource File");
-		URL file = fileChooser.showOpenDialog(null).toURL();
-		if (file != null) {
-			System.out.println(file);
-			guessDataTable.updateFromFile(file);
+		try{
+			fileChooser.setTitle("Open Resource File");
+			URL file = fileChooser.showOpenDialog(null).toURL();
+			if (file != null) {
+				System.out.println(file);
+				m_GameDriver.setGuessWordsFile(file);
+				if (wordLength != guessDataTable.wordLength) {
+					wordLength = guessDataTable.wordLength;
+					m_GameDriver.setAnswerWordsFile(file);
+				}
+				centerGridPane(wordLength);
+				playAgain();
+			}
+		}catch (NullPointerException e){
+			System.out.println("No file selected");
 		}
 	}
 
 	@FXML
 	public void changeAnswerVocab() throws MalformedURLException {
-		fileChooser.setTitle("Open Resource File");
-		URL file = fileChooser.showOpenDialog(null).toURL();
-		if (file != null) {
-			System.out.println(file);
-			m_GameDriver.targetWordTable.updateFromFile(file);
+		try{
+			fileChooser.setTitle("Open Resource File");
+			URL file = fileChooser.showOpenDialog(null).toURL();
+			if (file != null) {
+				System.out.println(file);
+				m_GameDriver.setAnswerWordsFile(file);
+				if (wordLength != m_GameDriver.targetWordTable.wordLength) {
+					wordLength = m_GameDriver.targetWordTable.wordLength;
+					m_GameDriver.setAnswerWordsFile(file);
+				}
+				centerGridPane(wordLength);
+				playAgain();
+			}
+		}catch (NullPointerException e){
+			System.out.println("No file selected");
 		}
 	}
 
@@ -590,6 +717,10 @@ public class Controller implements Initializable {
 		countdownLabel.setText("Time left: "+TIMER_INITIAL_VALUE+" seconds"); // Reset the label
 	}
 
+	public void setGameWon(){
+		gameWon = 2;
+	}
+
 
 	private void updateCountdown() {
 		if (countdownTime > 0) {
@@ -603,14 +734,24 @@ public class Controller implements Initializable {
 			showLossScreen();
 			countdownTimer.stop();
 			countdownLabel.setText("Time's up!");
+			for (int i = 0; i < MAX_GUESSES; i++) {
+				for (int j = 0; j < wordLength; j++) {
+					textFields[i][j].setMouseTransparent(true);
+					textFields[i][j].setFocusTraversable(false);
+					textFields[i][j].setEditable(false);
+					textFields[i][j].setDisable(true);
+					textFields[i][j].setOpacity(1);
+				}
+			}
+			hintButton.setDisable(true);
+			enterButton.setDisable(true);
+			deleteButton.setDisable(true);
+			for (Button key : keyBoardButtons) {
+				key.setDisable(true);
+			}
 		}
 	}
 
-
-	@FXML
-	public void adminView(){
-		settingsButton.setVisible(!settingsButton.isVisible());
-	}
 
 	@FXML
 	public void settings(){
@@ -622,6 +763,13 @@ public class Controller implements Initializable {
 		homeRowHBox.setVisible(false);
 		bottomRowHBox.setVisible(false);
 		hintDisplay.setVisible(false);
+		wordDisplay.setVisible(isAdmin);
+		setWordButton.setVisible(isAdmin);
+		correctWordBox.setVisible(isAdmin);
+		userStatsButton.setVisible(isAdmin);
+		changeAnswerVocabButton.setVisible(isAdmin);
+		changeGuessVocabButton.setVisible(isAdmin);
+		if (isAdmin && Objects.equals(m_GameDriver.correctWordSelectionType, "challenging")) challengingWordsPane.setVisible(true);
 	}
 
 	@FXML
@@ -630,6 +778,8 @@ public class Controller implements Initializable {
 			for (int j = 0; j < textFields[i].length; j++) {
 				textFields[i][j].setText("");
 				textFields[i][j].setStyle("-fx-background-color: black; -fx-border-color: grey; -fx-text-fill: white");
+				textFields[i][j].setDisable(false);
+				textFields[i][j].setEditable(true);
 			}
 		}
 		for (Button button : keyBoardButtons) {
@@ -641,7 +791,24 @@ public class Controller implements Initializable {
 		hintOn = true;
 		letterIndex = 0;
 		hintButton.setDisable(false);
+		enterButton.setDisable(false);
+		deleteButton.setDisable(false);
+		for (Button key : keyBoardButtons) {
+			key.setDisable(false);
+		}
+		gameOver = false;
+		wordGuessed = false;
+		if(gameWon == 2){
+			m_GameDriver.closeWinScreen();
+		}else if(gameWon == 1){
+			lossScreen.close();
+		}
+		gameWon = 0;
 		m_GameDriver.reset();
+		wordDisplay.setText("Current Word: " + m_GameDriver.getCorrectWord().toUpperCase());
+		if (!guessDataTable.getWords().contains(m_GameDriver.getCorrectWord())) {
+			m_GameDriver.setCorrectWord(guessDataTable.getRandomWord());
+		}
 	}
 		/**
 		 * Assembles the stats page information, then takes away the game view and pulls up the stats page
@@ -661,7 +828,6 @@ public class Controller implements Initializable {
 			homeRowHBox.setVisible(false);
 			bottomRowHBox.setVisible(false);
 			hintDisplay.setVisible(false);
-			ArrayList<Character> letters = new ArrayList<>();
 			ArrayList<String> words = new ArrayList<>();
 			ArrayList<Integer> freq = new ArrayList<>();
 			String[] alphabet = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
@@ -672,7 +838,7 @@ public class Controller implements Initializable {
 			scanner.nextLine();
 			double numGuesses = Double.parseDouble(scanner.nextLine());
 			double numGames = Double.parseDouble(scanner.nextLine());
-			averageGuess.setText("Average Guess: " + numGuesses/numGames);
+			averageGuess.setText("Average Guess: " + numGuesses/(numGames));
 			averageGuess.setVisible(true);
 			for (String s : alphabet) {
 				str = str + s + ": " + scanner.next() + "\n";
@@ -694,7 +860,6 @@ public class Controller implements Initializable {
 		}
 
 	public void hintOff(){
-		hintOn = false;
 		hintButton.setDisable(true);
 	}
 
@@ -722,10 +887,21 @@ public class Controller implements Initializable {
 		userList.getChildren().clear();
 		settingsButtons.setVisible(false);
 		userListContainer.setVisible(true);
+		wordDisplay.setVisible(false);
+		setWordButton.setVisible(false);
+		correctWordBox.setVisible(false);
+		challengingWordsPane.setVisible(false);
+		int sum = 0;
 		HashMap<String, User> users = m_GameDriver.getUsers();
 		for (String key : users.keySet()) {
+			if(key.length()>sum){
+				sum = key.length();
+			}
+		}
+		userListContainer.setPrefWidth(sum * 8);
+		for (String key : users.keySet()) {
 			Button button = createButton(key);
-			button.setPrefWidth(50);
+			button.setMinWidth(sum *8);
 			userList.getChildren().add(button);
 		}
 	}
@@ -746,9 +922,7 @@ public class Controller implements Initializable {
 	}
 
 	private void handleButtonClick(String buttonText) throws FileNotFoundException {
-		// Custom logic for each button
 		System.out.println("Button clicked: " + buttonText);
-		// Add your specific actions here
 		gridPane.setVisible(false);
 		mainButtons.setVisible(false);
 		userCommonLetters.setVisible(true);
@@ -796,7 +970,7 @@ public class Controller implements Initializable {
 	public void sortLists() throws FileNotFoundException {
 		String str1 = "";
 		String str = "";
-		String fileLocation = Objects.requireNonNull(getClass().getResource("/Resources/UserData/"+ viewedUser +".txt")).getPath();
+		String fileLocation = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/"+viewedUser+".txt";
 		Scanner scanner = new Scanner(new File(fileLocation));
 		for (int i = 0; i < 4; i++) {
 			scanner.nextLine();
@@ -804,8 +978,8 @@ public class Controller implements Initializable {
 		ArrayList<String> words = new ArrayList<>();
 		ArrayList<Integer> freq = new ArrayList<>();
 		String[] alphabet = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
-		if(alphbet){
-			alphbet = false;
+		if(sortAlphabetical){
+			sortAlphabetical = false;
 			Map<String, Integer> map = new HashMap<>();
 			Map<String , Integer> map1 = new HashMap<>();
 			for (String s : alphabet) {
@@ -843,7 +1017,7 @@ public class Controller implements Initializable {
 				str1 = str1 + entry.getValue() + ": " + entry.getKey() + "\n";
 			}
 		}else{
-			alphbet = true;
+			sortAlphabetical = true;
 			for (String s : alphabet) {
 				str = str + s + ": " + scanner.next() + "\n";
 			}
@@ -861,21 +1035,6 @@ public class Controller implements Initializable {
 		}
 		userCommonLetters.setText(str);
 		userCommonWords.setText(str1);
-	}
-
-	public void changeBoardLength(int newLength) {
-		if (initialized) {
-			if (newLength > 2 && newLength < 9) {
-				wordLength = newLength;
-				gridPane.setPrefWidth(55 * wordLength - 8);
-				gridPane.setLayoutX((658 - 55 * wordLength) / 2.0);
-				for (int j = 0; j < MAX_GUESSES; j++) {
-					for (int i = 0; i < MAX_WORD_LENGTH; i++) {
-						textFields[j][i].setVisible(i < newLength);
-					}
-				}
-			}
-		}
 	}
 
 	@FXML
@@ -935,6 +1094,53 @@ public class Controller implements Initializable {
 		playAgain();
 	}
 
+	@FXML
+	public void setWordSelectionRandom() {
+		m_GameDriver.correctWordSelectionType = "random";
+		challengingWordsPane.setVisible(false);
+	}
+
+	@FXML
+	public void setWordSelectionChallenging() {
+		m_GameDriver.correctWordSelectionType = "challenging";
+		challengingWordsPane.setVisible(isAdmin);
+		recalculateWordChallenge();
+	}
+
+	@FXML
+	public void recalculateWordChallenge() {
+		wordChallengeMap = new HashMap<>();
+		for (String word : m_GameDriver.targetWordTable.getWords()){
+			wordChallengeMap.put(word, m_GameDriver.targetWordTable.estimateWordDifficulty(word));
+		}
+		resetWordChallengeDisplayText();
+	}
+
+	@FXML
+	public void sortWordChallenge() {
+		if (Objects.equals(wordChallengeSortMode, "difficulty")) {
+			wordChallengeSortMode = "alphabetical";
+		} else {
+			wordChallengeSortMode = "difficulty";
+		}
+		resetWordChallengeDisplayText();
+	}
+
+	public void resetWordChallengeDisplayText() {
+		if (Objects.equals(wordChallengeSortMode, "difficulty")) {
+			wordChallengeMap = wordChallengeMap.entrySet().stream().sorted(Map.Entry.comparingByValue())
+					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e2, LinkedHashMap::new));
+		} else {
+			wordChallengeMap = wordChallengeMap.entrySet().stream().sorted(Map.Entry.comparingByKey())
+					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e2, LinkedHashMap::new));
+		}
+		StringBuilder challengingWordsTextOutput = new StringBuilder();
+		for (Map.Entry<String, Integer> entry : wordChallengeMap.entrySet()) {
+			challengingWordsTextOutput.append(entry.getKey()).append(": ").append(entry.getValue()).append("\n");
+		}
+		textAreaChallengingWords.setText(challengingWordsTextOutput.toString());
+	}
+
 	public void wiggleAnimation(){
 		for (int i = 0; i < wordLength; i++) {
 			makeWiggleTimeline(textFields[m_GameDriver.getUsedGuesses()][i]).play();
@@ -955,6 +1161,7 @@ public class Controller implements Initializable {
 	}
 
 	public void invalidWordDisplay(){
+		valid = false;
 		popUp.setText("Not in word list");
 		TranslateTransition translateTransition = new TranslateTransition(Duration.seconds(1), popUp);
 		FadeTransition fadeTransition = new FadeTransition(Duration.seconds(1), popUp);
@@ -995,6 +1202,36 @@ public class Controller implements Initializable {
 				fadeOut.play();
 				popUpShown = false;
 			});
+		}
+	}
+	public void correctGuessTransition(TextField textField) {
+		RotateTransition rotateTransition = new RotateTransition(new Duration(1000), textField);
+		rotateTransition.setFromAngle(0);
+		rotateTransition.setToAngle(180);
+		rotateTransition.setCycleCount(2);
+		rotateTransition.setAutoReverse(true);
+		rotateTransition.play();
+	}
+
+	public void setWord() {
+		String word = correctWordBox.getText().toLowerCase();
+		if(word.length()==5) {
+			changeTo5();
+		}else if(word.length()==4){
+			changeTo4();
+		} else if (word.length()==3) {
+			changeTo3();
+		} else if (word.length()==6) {
+			changeTo6();
+		} else if (word.length()==7) {
+			changeTo7();
+		} else if (word.length()==8) {
+			changeTo8();
+		}
+		if(word.length()>2 && word.length() < 9){
+			m_GameDriver.setCorrectWord(word);
+			correctWordBox.clear();
+			wordDisplay.setText("Current Word: " + word.toUpperCase());
 		}
 	}
 }

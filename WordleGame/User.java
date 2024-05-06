@@ -25,8 +25,8 @@ public class User {
 
 	/**
 	 *
-	 * @param username
-	 * @param password
+	 * @param username The string to identify the user
+	 * @param password The string to validate the user
 	 */
 	public User(String username, String password){
 		this.username = username;
@@ -35,9 +35,20 @@ public class User {
 
 	/**
 	 *
-	 * @param username
-	 * @param password
-	 * @return
+	 * @param username The string to identify the user
+	 * @param password The string to validate the user
+	 */
+	public User(String username, String password, String userType){
+		this.username = username;
+		this.password = password;
+		this.userType = userType;
+	}
+
+	/**
+	 *
+	 * @param username The string to identify the user
+	 * @param password The string to validate the user
+	 * @return if the information is correct
 	 */
 	public boolean confirmLogin(String username, String password) {
 		return Objects.equals(username, this.username) && Objects.equals(password, this.password);
@@ -45,15 +56,7 @@ public class User {
 
 	/**
 	 * 
-	 * @param newPassword
-	 */
-	public void changePassword(String newPassword){
-		password = newPassword;
-	}
-
-	/**
-	 * 
-	 * @param guess
+	 * @param guess users guessed word
 	 */
 	public void addGuess(String guess, boolean gameEnd){
 		if (gameEnd) ++gameCount;
@@ -65,13 +68,9 @@ public class User {
 		else guessedWords.put(guess, 1);
 	}
 
-    /**
-     * Calculates the average amount of guesses it takes a user to guess the word
-     * @return - average amount of guesses to guess the word
-     */
-    public double getAverageGuesses(){
-        return (double) guessCount/gameCount;
-    }
+	public void addGame(){
+		gameCount++;
+	}
 
 	public void saveData() {
 		String location = System.getProperty("user.home")+"/AppData/Local/s24-sohoni-1/UserData/";

@@ -30,10 +30,8 @@ import java.util.Scanner;
 public class GameDriver {
     
     private String correctWord;
-    private ArrayList<Character> guessedLetters;
-    private ArrayList<String> guessedWords;
+	public String correctWordSelectionType = "random";
     private ArrayList<Character> greenLetters;
-	private String wordsFile;
     public static int MAX_GUESSES = 6;
 	private ArrayList<Character> yellowLetters;
 	private URL guessWordsFile;
@@ -47,13 +45,13 @@ public class GameDriver {
     private boolean hintUsed = false;
 	private ArrayList<String> possibleWords;
 
+	Stage winScreen;
+
 	/**
 	 * Constructor which instantiates all the back-end computation and storage classes
 	 * @param controller the Controller connected to this GameDriver
 	 */
     public GameDriver(Controller controller) throws IOException {
-        guessedWords = new ArrayList<>();
-        guessedLetters = new ArrayList<>();
         greenLetters = new ArrayList<>();
 		yellowLetters = new ArrayList<>();
         m_Controller = controller;
@@ -72,25 +70,17 @@ public class GameDriver {
     }
 
 	public void reset() {
-		guessedWords = new ArrayList<>();
-		guessedLetters = new ArrayList<>();
 		greenLetters = new ArrayList<>();
 		yellowLetters = new ArrayList<>();
-		correctWord = targetWordTable.getRandomWord();
+		if (Objects.equals(correctWordSelectionType, "random")) {
+			correctWord = targetWordTable.getRandomWord();
+		} else correctWord = targetWordTable.getChallengingWord();
 		usedGuesses = 0;
 		hintUsed = false;
 		possibleWords = new ArrayList<>(targetWordTable.getWords());
 		activeUser.saveData();
 	}
 
-	/**
-	 * Getter for targetWord
-	 * @return A string representing the target word
-	 */
-	private String getTargetWord(){
-		return correctWord;
-	}
-	
 	/**
 	 * Determines if a word is the same as the target word.
 	 * @param word The word input by the WordleGame.User.
@@ -108,12 +98,12 @@ public class GameDriver {
 		if (word.length() == guessDataTable.wordLength && usedGuesses < MAX_GUESSES) {
 			if (checkWordIsValid(word)) {
 				usedGuesses++;
-				guessedWords.add(word);
 				// Update the word guess count, and if the word does not exist, add it to the map.
 				guessDataTable.wordGuessCounts.put(word,
 						guessDataTable.wordGuessCounts.getOrDefault(word, 0) + 1);
 				addGuessedLetters(word);
-				activeUser.addGuess(word, checkWordIsAnswer(word));
+				activeUser.addGuess(word, usedGuesses >= MAX_GUESSES || checkWordIsAnswer(word));
+				targetWordTable.guessWord(word);
 				System.out.println("Word: " + word + " is valid");
 				m_Controller.setRowColors(determineWordColors(word));
 				updatePossibleWords();
@@ -145,7 +135,6 @@ public class GameDriver {
 	 */
 	private void addGuessedLetters(String word) throws IOException {
 		for (int i = 0; i < word.length(); i++) {
-			guessedLetters.add(word.charAt(i));
 			// Update the letter guess count, and if the word does not exist, add it to the map.
 			guessDataTable.letterGuessCounts.put(word.charAt(i),
 					guessDataTable.letterGuessCounts.getOrDefault(word.charAt(i), 0) + 1);
@@ -157,7 +146,6 @@ public class GameDriver {
 			Scanner scanner = new Scanner(location);
 			if (scanner.hasNext()) {
 				prevLetters = scanner.nextLine();
-				//System.out.println(prevLetters);
 			}
 			if (scanner.hasNext()) {
 				prevWords = scanner.nextLine();
@@ -234,7 +222,10 @@ public class GameDriver {
 	 */
 	public boolean loginUser(String username, String password){
 		User temp = m_UserDataTable.getUser(username, password);
-		if (temp != null) activeUser = temp;
+		if (temp != null) {
+			activeUser = temp;
+			targetWordTable.addUserGuesses(activeUser);
+		}
 		return temp != null;
 	}
 
@@ -258,6 +249,7 @@ public class GameDriver {
 	 */
 	public void playAsGuest() {
 		activeUser = m_UserDataTable.getGuestUser();
+		targetWordTable.addUserGuesses(activeUser);
 	}
 
 	/**
@@ -276,24 +268,21 @@ public class GameDriver {
 		this.guessWordsFile = newFile;
 		guessDataTable.updateFromFile(newFile);
 	}
-	public URL getGuessWordsFile(){
-		return guessWordsFile;
-	}
 
 	public void setAnswerWordsFile(URL newFile){
 		this.answerWordsFile = newFile;
 		targetWordTable.updateFromFile(newFile);
-		this.correctWord = targetWordTable.getRandomWord();
-	}
-	public URL getAnswerWordsFile(){
-		return answerWordsFile;
+		if (Objects.equals(correctWordSelectionType, "random")) {
+			correctWord = targetWordTable.getRandomWord();
+		} else correctWord = targetWordTable.getChallengingWord();
 	}
 
 	/**
 	 * Creates and displays a victory screen showing information about how many guesses the game took
 	 */
 	private void showWinScreen() {
-		Stage winScreen = new Stage();
+		winScreen = new Stage();
+		m_Controller.setGameWon();
 		winScreen.setTitle("Word Guessed");
 		Label label = new Label("Word Guessed You Win!");
 		Label numGuessed = new Label("Amount of Guesses:");
@@ -358,6 +347,10 @@ public class GameDriver {
 
 	public HashMap<String, User> getUsers(){
 		return m_UserDataTable.getUsers();
+	}
+
+	public void closeWinScreen(){
+		winScreen.close();
 	}
 
 }

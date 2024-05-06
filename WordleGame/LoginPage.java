@@ -3,6 +3,7 @@ package WordleGame;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
@@ -21,7 +22,7 @@ public class LoginPage {
     @FXML
     private Label instructionLabel;
     @FXML
-    private TextField passwordBox;
+    private PasswordField passwordBox;
     @FXML
     private TextField usernameBox;
     @FXML
@@ -143,6 +144,6 @@ public class LoginPage {
      * @param e the event associated with the window closing attempt (unused)
      */
     private void closeWindowEvent(WindowEvent e){
-        if (!userSet) PlayAsGuest();
+        System.exit(1);
     }
 }
